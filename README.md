@@ -10,3 +10,13 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+ER-diagram
+```mermaid
+---
+ER diagram
+---
+erDiagram
+    USER {
+        string name
+    }
+```
