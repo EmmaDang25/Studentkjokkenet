@@ -1,18 +1,9 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
-import { PlusIcon } from "lucide-react";
-import { useState } from "react";
+import { useUser } from "@/store/user";
 
 export default function Home() {
-  const [count, setCount] = useState(0);
+  const username = useUser((state) => state.username);
 
-  return (
-    <div className="h-screen container mx-auto flex-col gap-4 flex items-center justify-center">
-      <span>Count is {count}</span>
-      <Button onClick={() => setCount((prevCount) => prevCount + 1)}>
-        Increment <PlusIcon className="w-4 h-4" />
-      </Button>
-    </div>
-  );
+  return <div>Halla {username}</div>;
 }
