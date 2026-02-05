@@ -12,11 +12,11 @@ erDiagram
 
     RECIPE {
         string title
-        string healthiness
+        number healthiness
         number difficultyLevel
         number timeMinutes
         number price
-        string preperation
+        string preparation
     }
 
     INGREDIENT {
