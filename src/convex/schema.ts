@@ -12,7 +12,7 @@ export default defineSchema({
     timeMinutes: v.number(),
     price: v.number(),
     preparation: v.string(),
-    authorId: v.id("user"),
+    authorId: v.id("users"),
   }).index("by_title", ["title"]),
   ingredient: defineTable({
     name: v.string(),
