@@ -1,15 +1,25 @@
 "use client";
 
-import { useUser } from "@/store/user";
+import { api } from "@/convex/_generated/api";
+import { Preloaded, usePreloadedQuery } from "convex/react";
+import { AuthModal } from "./auth-modal";
 import { ReactNode } from "react";
-import { UsernameModal } from "./username-modal";
 
 type ClientLayoutProps = {
+  preloadedUser: Preloaded<typeof api.users.getCurrentUser>;
   children: ReactNode;
 };
 
-export function ClientLayout({ children }: ClientLayoutProps) {
-  const username = useUser((state) => state.username);
+export function ClientLayout({ preloadedUser, children }: ClientLayoutProps) {
+  const user = usePreloadedQuery(preloadedUser);
 
-  return username === undefined ? <UsernameModal /> : children;
+  if (user === undefined) {
+    return null;
+  }
+
+  if (user === null) {
+    return <AuthModal />;
+  }
+
+  return <>{children}</>;
 }

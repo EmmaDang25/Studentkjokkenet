@@ -1,6 +1,5 @@
 # Data model
 
-
 ```mermaid
 ---
 ER diagram
@@ -25,8 +24,14 @@ erDiagram
         string unit
     }
 
+    RATING {
+        value int
+    }
+
     USER ||--o{ RECIPE : creates
     RECIPE ||--o{ INGREDIENT : contains
+    USER ||--o{RATING : gives
+    RATING }o--||RECIPE : regarding
 
 
 ```
