@@ -43,5 +43,5 @@ Open [http://localhost:3000](http://localhost:3000) with your browser to see the
 To run E2E (End-To-End) tests, run the following command:
 
 ```bash
-pnmp cypress:open
+pnpm cypress:open
 ```
