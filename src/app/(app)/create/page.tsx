@@ -238,7 +238,7 @@ export default function Create() {
                 </div>
                 <div className="flex gap-6">
                     {ingredients.length > 0 ? (
-                        <div className="border rounded-md p-4 bg-muted/30 max-h-40 max-w-5xl overflow-y-auto">
+                        <div className="border rounded-md p-4 bg-muted/30 max-h-64 w-100 overflow-y-auto">
                             <h3 className="font-semibold mb-2">Lagrede ingredienser</h3>
                             <ul className="space-y-1 text-sm">
                                 {ingredients.map((ingredient, index) => (
@@ -267,8 +267,6 @@ export default function Create() {
                             </ul>
                         </div>
                     ) : null}
-                    
-                    
                     <div className="ml-auto">
                         <label htmlFor="preparation" className="block mb-1 text-xl font-semibold">
                             Fremgangsmåte
@@ -276,8 +274,11 @@ export default function Create() {
                         <Textarea
                             id="preparation"
                             placeholder="Beskriv hvordan oppskriften lages..."
-                            className="w-96 min-h-[200px] rounded-md border border-input bg-background px-3 py-2 text-sm"
+                            className="w-180 min-h-[200px] rounded-md border border-input bg-background px-3 py-2 text-sm"
                         />
+                        <div className="flex justify-end mt-4">
+                            <Button>Publiser</Button>
+                        </div>
                     </div>
                 </div>
             </div>
