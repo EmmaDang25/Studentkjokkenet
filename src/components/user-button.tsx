@@ -53,14 +53,14 @@ export function UserButton() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-32">
-        <div className="px-4 py-2 border-b">
+        <div className="border-b px-4 py-2">
           <p className="text-sm font-medium">{user.name}</p>
-          <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+          <p className="text-muted-foreground truncate text-xs">{user.email}</p>
         </div>
         <DropdownMenuGroup>
           <DropdownMenuItem asChild>
             <Link href="/profil" className="flex items-center gap-2">
-              <UserIcon className="w-4 h-4" /> Profil
+              <UserIcon className="h-4 w-4" /> Profil
             </Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />

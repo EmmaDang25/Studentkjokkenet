@@ -6,7 +6,7 @@ import { PlusIcon, SearchIcon } from "lucide-react";
 export function Header() {
   return (
     <header className="border-b">
-      <div className="mx-auto flex container items-center justify-between h-14">
+      <div className="container mx-auto flex h-14 items-center justify-between">
         <h1 className="text-2xl font-medium text-gray-900">
           <Link href="/">
             Student<span className="text-primary">kjøkkenet</span>

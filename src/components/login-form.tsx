@@ -92,7 +92,7 @@ export function LoginForm() {
       <Button
         disabled={isSubmitting}
         type="submit"
-        className="w-full font-semibold py-3"
+        className="w-full py-3 font-semibold"
         size="lg"
       >
         Logg inn

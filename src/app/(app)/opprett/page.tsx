@@ -91,7 +91,7 @@ export default function Create() {
         <div className="relative text-right">
           <label
             htmlFor="recipe-image"
-            className="block mb-1 text-sm font-medium"
+            className="mb-1 block text-sm font-medium"
           >
             Last opp bilde
           </label>
@@ -105,7 +105,7 @@ export default function Create() {
             <img
               src={imagePreview}
               alt="Forhandsvisning"
-              className="absolute right-6 top-full mt-3 h-80 w-[28rem] rounded-md object-cover"
+              className="absolute top-full right-6 mt-3 h-80 w-[28rem] rounded-md object-cover"
             />
           ) : null}
         </div>
@@ -124,7 +124,7 @@ export default function Create() {
       <div className="flex gap-6">
         {/* Tidsanslag */}
         <div>
-          <label htmlFor="timeMinutes" className="block mb-1">
+          <label htmlFor="timeMinutes" className="mb-1 block">
             Tidsanslag (min)
           </label>
           <Input
@@ -138,7 +138,7 @@ export default function Create() {
 
         {/* Vanskelighetsgrad */}
         <div>
-          <label htmlFor="difficulty" className="block mb-1">
+          <label htmlFor="difficulty" className="mb-1 block">
             Vanskelighetsgrad (1–5)
           </label>
           <Select>
@@ -159,7 +159,7 @@ export default function Create() {
 
         {/* Sunnhetsgrad */}
         <div>
-          <label htmlFor="healthiness" className="block mb-1">
+          <label htmlFor="healthiness" className="mb-1 block">
             Sunnhetsgrad (1–5)
           </label>
           <Select>
@@ -183,7 +183,7 @@ export default function Create() {
         <h2 className="text-xl font-semibold">Ingredienser</h2>
         <div className="flex gap-6">
           <div>
-            <label htmlFor="ingredient-name" className="block mb-1">
+            <label htmlFor="ingredient-name" className="mb-1 block">
               Navn
             </label>
             <Input
@@ -195,7 +195,7 @@ export default function Create() {
             />
           </div>
           <div>
-            <label htmlFor="ingredient-amount" className="block mb-1">
+            <label htmlFor="ingredient-amount" className="mb-1 block">
               Mengde
             </label>
             <Input
@@ -208,7 +208,7 @@ export default function Create() {
             />
           </div>
           <div>
-            <label htmlFor="ingredient-unit" className="block mb-1">
+            <label htmlFor="ingredient-unit" className="mb-1 block">
               Enhet
             </label>
             <Input
@@ -236,8 +236,8 @@ export default function Create() {
         </div>
         <div className="flex gap-6">
           {ingredients.length > 0 ? (
-            <div className="border rounded-md p-4 bg-muted/30 max-h-64 w-100 overflow-y-auto">
-              <h3 className="font-semibold mb-2">Lagrede ingredienser</h3>
+            <div className="bg-muted/30 max-h-64 w-100 overflow-y-auto rounded-md border p-4">
+              <h3 className="mb-2 font-semibold">Lagrede ingredienser</h3>
               <ul className="space-y-1 text-sm">
                 {ingredients.map((ingredient, index) => (
                   <li
@@ -266,14 +266,14 @@ export default function Create() {
           <div className="ml-auto">
             <label
               htmlFor="preparation"
-              className="block mb-1 text-xl font-semibold"
+              className="mb-1 block text-xl font-semibold"
             >
               Fremgangsmåte
             </label>
             <Textarea
               id="preparation"
               placeholder="Beskriv hvordan oppskriften lages..."
-              className="w-180 min-h-[200px] rounded-md border border-input bg-background px-3 py-2 text-sm"
+              className="border-input bg-background min-h-[200px] w-180 rounded-md border px-3 py-2 text-sm"
             />
           </div>
         </div>
@@ -281,4 +281,3 @@ export default function Create() {
     </div>
   );
 }
-
