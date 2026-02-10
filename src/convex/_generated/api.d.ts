@@ -9,7 +9,10 @@
  */
 
 import type * as http from "../http.js";
+import type * as model_ingredients from "../model/ingredients.js";
+import type * as model_recipes from "../model/recipes.js";
 import type * as model_users from "../model/users.js";
+import type * as recipes from "../recipes.js";
 import type * as users from "../users.js";
 
 import type {
@@ -20,7 +23,10 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   http: typeof http;
+  "model/ingredients": typeof model_ingredients;
+  "model/recipes": typeof model_recipes;
   "model/users": typeof model_users;
+  recipes: typeof recipes;
   users: typeof users;
 }>;
 
