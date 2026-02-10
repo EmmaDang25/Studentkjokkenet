@@ -4,6 +4,7 @@ describe("Authentication", () => {
     cy.get("input[type=email]").should("be.visible").type("test@test.no");
     cy.get("input[type=password]").should("be.visible").type("testpassord123");
     cy.get("button[type=submit]").click();
+    cy.wait(2000);
     cy.get("body").then(($body) => {
       if ($body.find("[data-slot=alert]").length) {
         cy.contains("button", "Opprett konto").click();
