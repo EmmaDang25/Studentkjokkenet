@@ -37,3 +37,11 @@ pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+## Testing
+
+To run E2E (End-To-End) tests, run the following command:
+
+```bash
+pnmp cypress:open
+```
