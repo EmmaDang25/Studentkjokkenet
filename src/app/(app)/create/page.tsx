@@ -85,7 +85,10 @@ export default function Create() {
         <div className="space-y-6 px-6">
             <Button onClick={() => window.history.back()}>Tilbake</Button>
             <div className="flex items-start justify-between">
-                <h1 className="text-3xl font-bold">Opprett en oppskrift</h1>
+                <div className="flex items-center gap-4">
+                    <h1 className="text-3xl font-bold">Opprett en oppskrift</h1>
+                    <Button>Publiser</Button>
+                </div>
                 <div className="relative text-right">
                     <label htmlFor="recipe-image" className="block mb-1 text-sm font-medium">
                         Last opp bilde
@@ -276,9 +279,6 @@ export default function Create() {
                             placeholder="Beskriv hvordan oppskriften lages..."
                             className="w-180 min-h-[200px] rounded-md border border-input bg-background px-3 py-2 text-sm"
                         />
-                        <div className="flex justify-end mt-4">
-                            <Button>Publiser</Button>
-                        </div>
                     </div>
                 </div>
             </div>
