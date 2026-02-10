@@ -1,4 +1,5 @@
 onlyBuiltDependencies:
+  - cypress
   - esbuild
   - msw
   - sharp
