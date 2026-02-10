@@ -1,20 +1,10 @@
-"use client";
-
-import { AuthModal } from "@/components/auth-modal";
+import { ClientLayout } from "@/components/client-layout";
 import { api } from "@/convex/_generated/api";
-import { useQuery } from "convex/react";
+import { preloadAuthQuery } from "@/lib/auth-server";
 import { ReactNode } from "react";
 
-export default function AppLayout({ children }: { children: ReactNode }) {
-  const user = useQuery(api.users.getCurrentUser);
+export default async function AppLayout({ children }: { children: ReactNode }) {
+  const preloadedUser = await preloadAuthQuery(api.users.getCurrentUser);
 
-  if (user === undefined) {
-    return null;
-  }
-
-  if (user === null) {
-    return <AuthModal />;
-  }
-
-  return <>{children}</>;
+  return <ClientLayout preloadedUser={preloadedUser}>{children}</ClientLayout>;
 }
