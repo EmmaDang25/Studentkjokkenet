@@ -25,6 +25,12 @@ export function Header() {
               <PlusIcon className="h-4 w-4" />
             </Link>
           </Button>
+          <Button variant="ghost" asChild size="sm">
+            <Link href="/oppskrifter" className="flex items-center gap-1">
+              <span>Nyeste oppskrifter</span>
+              <PlusIcon className="h-4 w-4" />
+            </Link>
+          </Button>
           <UserButton />
         </nav>
       </div>
