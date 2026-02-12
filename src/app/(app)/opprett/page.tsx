@@ -12,11 +12,80 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { useForm, Controller } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from "zod";
+
+const recipeFormSchema = z.object({
+  title: z.union([
+    z.literal(""),
+    z
+      .string()
+      .min(2, { message: "Tittelen må være minst 2 tegn" })
+      .max(30, { message: "Tittelen kan ikke være mer enn 30 tegn" }),
+  ]),
+  timeMinutes: z.union([
+    z.literal(""),
+    z.coerce
+      .number()
+      .min(1, { message: "Tidsanslaget må være mer enn 0 minutter" })
+      .max(3000, { message: "Tidsanslaget kan ikke være mer enn 50 timer (3000 minutter)" }),
+  ]),
+  difficulty: z
+    .string()
+    .refine((val) => val !== "0" && val !== "", {
+      message: "Du må velge en vanskelighetsgrad",
+    }),
+  healthiness: z
+    .string()
+    .refine((val) => val !== "0" && val !== "", {
+      message: "Du må velge en sunnhetsgrad",
+    }),
+  ingredientName: z.union([
+    z.literal(""),
+    z
+      .string()
+      .min(2, { message: "Ingrediensnavnet må være minst 2 tegn" })
+      .max(30, { message: "Ingrediensnavnet kan ikke være mer enn 30 tegn" }),
+  ]),
+  amount: z.union([
+    z.literal(""),
+    z.coerce
+      .number()
+      .positive({ message: "Mengden må være mer enn 0" }),
+  ]),
+  unit: z.union([
+    z.literal(""),
+    z
+      .string()
+      .min(0, { message: "Enheten må være minst 1 tegn" })
+      .max(10, { message: "Enheten kan ikke være mer enn 10 tegn" }),
+  ]),
+  steps: z.union([
+    z.literal(""),
+    z
+      .string()
+      .min(10, { message: "Fremgangsmåten må være minst 10 tegn" })
+      .max(10000, { message: "Fremgangsmåten kan ikke være mer enn 10 000 tegn" }),
+  ]),
+});
 
 export default function Create() {
-  const [ingredientName, setIngredientName] = useState("");
-  const [ingredientAmount, setIngredientAmount] = useState("");
-  const [ingredientUnit, setIngredientUnit] = useState("");
+  const {
+    register,
+    control,
+    formState: { errors },
+    watch,
+    setValue,
+  } = useForm<z.infer<typeof recipeFormSchema>>({
+    resolver: zodResolver(recipeFormSchema),
+    mode: "onChange",
+  });
+
+  const ingredientName = watch("ingredientName") || "";
+  const ingredientAmount = watch("amount") || "";
+  const ingredientUnit = watch("unit") || "";
+  const steps = watch("steps") || "";
   const [ingredients, setIngredients] = useState<
     { name: string; amount: string; unit: string }[]
   >([]);
@@ -25,7 +94,7 @@ export default function Create() {
   const addIngredient = () => {
     const trimmedName = ingredientName.trim();
 
-    if (!trimmedName) {
+    if (!trimmedName || trimmedName.length < 2 || trimmedName.length > 30) {
       return;
     }
 
@@ -33,13 +102,14 @@ export default function Create() {
       ...prev,
       {
         name: trimmedName,
-        amount: ingredientAmount.trim(),
+        amount: String(ingredientAmount).trim(),
         unit: ingredientUnit.trim(),
       },
     ]);
-    setIngredientName("");
-    setIngredientAmount("");
-    setIngredientUnit("");
+    setValue("ingredientName", "");
+    setValue("amount", "");
+    setValue("unit", "");
+    setValue("steps", ""); 
   };
 
   const removeIngredient = (index: number) => {
@@ -119,7 +189,11 @@ export default function Create() {
           id="recipe-title"
           placeholder="Skriv inn tittel"
           className="w-82"
+          {...register("title")}
         />
+        {errors.title && (
+          <p className="mt-1 text-sm text-red-600">{errors.title.message}</p>
+        )}
       </div>
       <div className="flex gap-6">
         {/* Tidsanslag */}
@@ -133,7 +207,11 @@ export default function Create() {
             placeholder="30"
             min={1}
             className="w-50"
+            {...register("timeMinutes")}
           />
+          {errors.timeMinutes && (
+            <p className="mt-1 text-sm text-red-600">{errors.timeMinutes.message}</p>
+          )}
         </div>
 
         {/* Vanskelighetsgrad */}
@@ -141,20 +219,29 @@ export default function Create() {
           <label htmlFor="difficulty" className="mb-1 block">
             Vanskelighetsgrad (1–5)
           </label>
-          <Select>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="1" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectItem value="1">1</SelectItem>
-                <SelectItem value="2">2</SelectItem>
-                <SelectItem value="3">3</SelectItem>
-                <SelectItem value="4">4</SelectItem>
-                <SelectItem value="5">5</SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+          <Controller
+            name="difficulty"
+            control={control}
+            render={({ field }) => (
+              <Select onValueChange={field.onChange} value={field.value}>
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder="0" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="1">1</SelectItem>
+                    <SelectItem value="2">2</SelectItem>
+                    <SelectItem value="3">3</SelectItem>
+                    <SelectItem value="4">4</SelectItem>
+                    <SelectItem value="5">5</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            )}
+          />
+          {errors.difficulty && (
+            <p className="mt-1 text-sm text-red-600">{errors.difficulty.message}</p>
+          )}
         </div>
 
         {/* Sunnhetsgrad */}
@@ -162,20 +249,29 @@ export default function Create() {
           <label htmlFor="healthiness" className="mb-1 block">
             Sunnhetsgrad (1–5)
           </label>
-          <Select>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="1" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                <SelectItem value="1">1</SelectItem>
-                <SelectItem value="2">2</SelectItem>
-                <SelectItem value="3">3</SelectItem>
-                <SelectItem value="4">4</SelectItem>
-                <SelectItem value="5">5</SelectItem>
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+          <Controller
+            name="healthiness"
+            control={control}
+            render={({ field }) => (
+              <Select onValueChange={field.onChange} value={field.value}>
+                <SelectTrigger className="w-[180px]">
+                  <SelectValue placeholder="0" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value="1">1</SelectItem>
+                    <SelectItem value="2">2</SelectItem>
+                    <SelectItem value="3">3</SelectItem>
+                    <SelectItem value="4">4</SelectItem>
+                    <SelectItem value="5">5</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
+            )}
+          />
+          {errors.healthiness && (
+            <p className="mt-1 text-sm text-red-600">{errors.healthiness.message}</p>
+          )}
         </div>
       </div>
 
@@ -190,9 +286,11 @@ export default function Create() {
               id="ingredient-name"
               placeholder="Mel"
               className="w-48"
-              value={ingredientName}
-              onChange={(event) => setIngredientName(event.target.value)}
+              {...register("ingredientName")}
             />
+            {errors.ingredientName && (
+              <p className="mt-1 text-sm text-red-600">{errors.ingredientName.message}</p>
+            )}
           </div>
           <div>
             <label htmlFor="ingredient-amount" className="mb-1 block">
@@ -203,9 +301,11 @@ export default function Create() {
               type="number"
               placeholder="2"
               className="w-24"
-              value={ingredientAmount}
-              onChange={(event) => setIngredientAmount(event.target.value)}
+              {...register("amount")}
             />
+            {errors.amount && (
+              <p className="mt-1 text-sm text-red-600">{errors.amount.message}</p>
+            )}
           </div>
           <div>
             <label htmlFor="ingredient-unit" className="mb-1 block">
@@ -215,9 +315,11 @@ export default function Create() {
               id="ingredient-unit"
               placeholder="dl"
               className="w-24"
-              value={ingredientUnit}
-              onChange={(event) => setIngredientUnit(event.target.value)}
+              {...register("unit")}
             />
+            {errors.unit && (
+              <p className="mt-1 text-sm text-red-600">{errors.unit.message}</p>
+            )}
           </div>
         </div>
         <div className="flex gap-2">
@@ -264,16 +366,22 @@ export default function Create() {
             </div>
           ) : null}
           <div className="ml-auto">
-            <label
-              htmlFor="preparation"
-              className="mb-1 block text-xl font-semibold"
-            >
-              Fremgangsmåte
-            </label>
+            <div className="mb-1 flex items-center gap-2">
+              <label
+                htmlFor="preparation"
+                className="block text-xl font-semibold"
+              >
+                Fremgangsmåte
+              </label>
+              {errors.steps && (
+                <p className="text-sm text-red-600">{errors.steps.message}</p>
+              )}
+            </div>
             <Textarea
               id="preparation"
               placeholder="Beskriv hvordan oppskriften lages..."
               className="border-input bg-background min-h-[200px] w-180 rounded-md border px-3 py-2 text-sm"
+              {...register("steps")}
             />
           </div>
         </div>
