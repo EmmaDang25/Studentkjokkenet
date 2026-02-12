@@ -119,7 +119,7 @@ export function SignupForm() {
       <Button
         disabled={isSubmitting}
         type="submit"
-        className="w-full font-semibold py-3"
+        className="w-full py-3 font-semibold"
         size="lg"
       >
         Opprett bruker

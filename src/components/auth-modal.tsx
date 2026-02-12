@@ -25,13 +25,13 @@ export function AuthModal() {
         </DialogHeader>
 
         {view === "login" ? <LoginForm /> : <SignupForm />}
-        <DialogFooter className="justify-center gap-1.5 text-muted-foreground text-sm items-center">
+        <DialogFooter className="text-muted-foreground items-center justify-center gap-1.5 text-sm">
           {view === "login" ? (
             <>
               <span>Har du ikke en konto?</span>
               <Button
                 variant="link"
-                className="p-0 text-foreground underline"
+                className="text-foreground p-0 underline"
                 onClick={() => setView("signup")}
               >
                 Opprett konto
@@ -42,7 +42,7 @@ export function AuthModal() {
               <span>Har du allerede en konto?</span>
               <Button
                 variant="link"
-                className="p-0 text-foreground underline"
+                className="text-foreground p-0 underline"
                 onClick={() => setView("login")}
               >
                 Logg inn

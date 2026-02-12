@@ -4,6 +4,7 @@ import { api } from "@/convex/_generated/api";
 import { Preloaded, usePreloadedQuery } from "convex/react";
 import { AuthModal } from "./auth-modal";
 import { ReactNode } from "react";
+import { Header } from "./header";
 
 type ClientLayoutProps = {
   preloadedUser: Preloaded<typeof api.users.getCurrentUser>;
@@ -21,5 +22,10 @@ export function ClientLayout({ preloadedUser, children }: ClientLayoutProps) {
     return <AuthModal />;
   }
 
-  return <>{children}</>;
+  return (
+    <div>
+      <Header />
+      <main className="container mx-auto pt-4">{children}</main>
+    </div>
+  );
 }
