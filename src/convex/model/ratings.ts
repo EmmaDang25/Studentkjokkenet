@@ -1,5 +1,16 @@
-import { Id } from "../_generated/dataModel";
-import { MutationCtx } from "../_generated/server";
+import { components } from "../_generated/api";
+import { DataModel, Id } from "../_generated/dataModel";
+import { MutationCtx, QueryCtx } from "../_generated/server";
+import { TableAggregate } from "@convex-dev/aggregate";
+
+const aggregateRatingByRecipe = new TableAggregate<{
+  Key: [Id<"recipe">, number];
+  DataModel: DataModel;
+  TableName: "rating";
+}>(components.ratingsAggregate, {
+  sortKey: (doc) => [doc.recipeId, doc.value],
+  sumValue: (doc) => doc.value,
+});
 
 export async function rate(
   ctx: MutationCtx,
@@ -17,12 +28,30 @@ export async function rate(
     await ctx.db.patch("rating", existingRating._id, {
       value,
     });
+    const newDoc = await ctx.db.get(existingRating._id);
+    await aggregateRatingByRecipe.replace(ctx, existingRating, newDoc!);
     return existingRating._id;
   }
 
-  return await ctx.db.insert("rating", {
+  const ratingId = await ctx.db.insert("rating", {
     value,
     recipeId,
     userId,
   });
+  const doc = await ctx.db.get("rating", ratingId);
+  await aggregateRatingByRecipe.insert(ctx, doc!);
+  return ratingId;
+}
+
+export async function recipeAverageRating(
+  ctx: QueryCtx,
+  recipeId: Id<"recipe">,
+) {
+  const bounds = { prefix: [recipeId] as [Id<"recipe">] };
+  const count = await aggregateRatingByRecipe.count(ctx, { bounds });
+  if (!count) {
+    return null;
+  }
+  const sum = await aggregateRatingByRecipe.sum(ctx, { bounds });
+  return sum / count;
 }
