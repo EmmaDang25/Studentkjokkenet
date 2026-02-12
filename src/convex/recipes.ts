@@ -1,5 +1,5 @@
 import { v } from "convex/values";
-import { mutation } from "./_generated/server";
+import { mutation, query } from "./_generated/server";
 import * as Recipes from "@/convex/model/recipes";
 import * as Ingredients from "@/convex/model/ingredients";
 import { getCurrentUser } from "./model/users";
@@ -15,6 +15,7 @@ export const createRecipe = mutation({
     ingredients: v.array(
       v.object({ name: v.string(), amount: v.number(), unit: v.string() }),
     ),
+    imageId: v.optional(v.id("_storage")),
   },
   handler: async (ctx, args) => {
     const authenticatedAuthorId = await getCurrentUser(ctx);
@@ -30,6 +31,7 @@ export const createRecipe = mutation({
       args.price,
       args.preparation,
       authenticatedAuthorId?.id,
+      args.imageId,
     );
 
     args.ingredients.forEach((ingredient) => {
@@ -42,5 +44,23 @@ export const createRecipe = mutation({
       );
     });
     return recipeId;
+  },
+});
+
+export const generateUploadUrl = mutation({
+  args: {},
+  handler: async (ctx) => {
+    const authenticatedAuthorId = await getCurrentUser(ctx);
+    if (!authenticatedAuthorId) {
+      return null;
+    }
+    return await ctx.storage.generateUploadUrl();
+  },
+});
+
+export const listRecipes = query({
+  args: {},
+  handler: async (ctx) => {
+    return await  Recipes.listRecipes(ctx);
   },
 });

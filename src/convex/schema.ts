@@ -10,11 +10,12 @@ export default defineSchema({
     price: v.number(),
     preparation: v.string(),
     authorId: v.string(),
+    imageId: v.optional(v.id("_storage")),
   }).index("by_title", ["title"]),
   ingredient: defineTable({
     name: v.string(),
     amount: v.number(),
     unit: v.string(),
     recipeId: v.id("recipe"),
-  }).index("by_name", ["name"]),
+  }).index("by_recipeId", ["recipeId"]),
 },);
