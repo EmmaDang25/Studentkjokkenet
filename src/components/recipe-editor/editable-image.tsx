@@ -47,7 +47,10 @@ export function EditableImage({ isEditing }: EditableImageProps) {
     setPreview(url);
 
     const file = new File([blob], originalFile!.name, { type: blob.type });
-    setValue("image", file);
+    setValue("image", file, {
+      shouldDirty: true,
+      shouldTouch: true,
+    });
   };
 
   const imageSrc = useMemo(() => {
