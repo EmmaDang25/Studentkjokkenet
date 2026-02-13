@@ -28,7 +28,7 @@ export function EditableTitle({ isEditing }: EditableTitleProps) {
           <Input
             {...field}
             placeholder="Tittel"
-            className="text-3xl font-bold"
+            className="font-bold"
             aria-invalid={fieldState.invalid}
           />
           {fieldState.error && <FieldError errors={[fieldState.error]} />}

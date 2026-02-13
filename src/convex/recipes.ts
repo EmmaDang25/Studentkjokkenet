@@ -87,12 +87,40 @@ export const updateRecipe = mutation({
       timeMinutes: v.optional(v.number()),
       price: v.optional(v.number()),
     }),
+    updatedIngredients: v.array(
+      v.object({
+        id: v.optional(v.id("ingredient")),
+        name: v.string(),
+        amount: v.number(),
+        unit: v.string(),
+      }),
+    ),
   },
-  handler: async (ctx, { id, removeImage, patch }) => {
+  handler: async (ctx, { id, removeImage, patch, updatedIngredients }) => {
     if (patch.imageId || removeImage) {
       await Recipes.deleteImageIfExists(ctx, id);
     }
 
-    return patchDoc(ctx, "recipe", id, patch);
+    await patchDoc(ctx, "recipe", id, patch);
+
+    Promise.all(
+      updatedIngredients.map(async (ingredient) => {
+        if (ingredient.id) {
+          await patchDoc(ctx, "ingredient", ingredient.id, {
+            name: ingredient.name,
+            amount: ingredient.amount,
+            unit: ingredient.unit,
+          });
+        } else {
+          await Ingredients.createIngredient(
+            ctx,
+            ingredient.name,
+            ingredient.amount,
+            ingredient.unit,
+            id,
+          );
+        }
+      }),
+    );
   },
 });

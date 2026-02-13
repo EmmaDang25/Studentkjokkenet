@@ -14,6 +14,8 @@ import { StickySaveBar } from "./sticky-save-bar";
 import { useMutation } from "convex/react";
 import { EditableMetadata } from "./editable-metadata";
 import { StarRating } from "./star-rating";
+import { EditableIngredients } from "./editable-ingredients";
+import { Id } from "@/convex/_generated/dataModel";
 
 type UpdateRecipePatch = FunctionArgs<typeof api.recipes.updateRecipe>["patch"];
 
@@ -65,6 +67,7 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
   };
 
   const onSubmit = async (values: RecipeSchema) => {
+    console.table(values);
     if (!form.formState.isDirty) {
       return;
     }
@@ -105,10 +108,18 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
       patch.price = values.price;
     }
 
+    const updatedIngredients = values.ingredients.map((ingredient) => ({
+      id: ingredient.id ? (ingredient.id as Id<"ingredient">) : undefined,
+      name: ingredient.name,
+      amount: ingredient.amount,
+      unit: ingredient.unit,
+    }));
+
     await updateRecipe({
       id: recipe.id,
       removeImage,
       patch,
+      updatedIngredients,
     });
     setIsSaving(false);
     setIsEditing(false);
@@ -149,6 +160,14 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
           </div>
 
           <EditableMetadata isEditing={isEditing} />
+        </div>
+
+        <div className="flex items-start gap-6">
+          <EditableIngredients
+            isEditing={isEditing}
+            className="sticky top-4 flex-4"
+          />
+          <div className="min-h-screen flex-7 rounded-2xl border" />
         </div>
 
         {isEditing && (
