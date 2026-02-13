@@ -5,7 +5,7 @@ import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { useQuery } from "convex/react";
 import { useRouter } from "next/navigation";
-import { use, useState } from "react";
+import { use } from "react";
 
 type RecipePageProps = {
   params: Promise<{
