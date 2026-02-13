@@ -61,6 +61,15 @@ export const generateUploadUrl = mutation({
 export const listRecipes = query({
   args: {},
   handler: async (ctx) => {
-    return await  Recipes.listRecipes(ctx);
+    return await Recipes.listRecipes(ctx);
+  },
+});
+
+export const getRecipe = query({
+  args: {
+    recipeId: v.id("recipe"),
+  },
+  handler: (ctx, args) => {
+    return Recipes.getRecipe(ctx, args.recipeId);
   },
 });

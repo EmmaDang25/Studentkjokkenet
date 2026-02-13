@@ -1,6 +1,7 @@
 import { Id } from "../_generated/dataModel";
 import { MutationCtx, QueryCtx } from "../_generated/server";
 import { authComponent } from "../betterAuth/auth";
+import { listIngredients } from "./ingredients";
 import { recipeAverageRating } from "./ratings";
 
 export async function createRecipe(
@@ -41,4 +42,34 @@ export async function listRecipes(ctx: QueryCtx) {
       averageRating: await recipeAverageRating(ctx, recipe._id),
     })),
   );
+}
+
+export async function getRecipe(ctx: QueryCtx, id: Id<"recipe">) {
+  const recipe = await ctx.db.get("recipe", id);
+
+  if (!recipe) {
+    return null;
+  }
+
+  const imageUrl =
+    (recipe.imageId && (await ctx.storage.getUrl(recipe.imageId))) || null;
+  const author = (await authComponent.getAnyUserById(ctx, recipe.authorId))!;
+  const averageRating = await recipeAverageRating(ctx, recipe._id);
+  const ingredients = await listIngredients(ctx, recipe._id);
+
+  return {
+    title: recipe.title,
+    imageUrl,
+    healthiness: recipe.healthiness,
+    difficultyLevel: recipe.difficultyLevel,
+    timeMinutes: recipe.timeMinutes,
+    author: {
+      id: author._id,
+      name: author.name,
+    },
+    averageRating,
+    preparation: recipe.preparation,
+    price: recipe.price,
+    ingredients,
+  };
 }
