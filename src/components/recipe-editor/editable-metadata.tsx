@@ -82,7 +82,7 @@ export function EditableMetadata({ isEditing }: EditableMetadataProps) {
           </>
         ) : (
           <>
-            <div className="flex items-center gap-2 text-sm">
+            <div className="flex gap-2 text-sm">
               <HeartIcon className={cn("h-5 w-5", getColor(healthiness))} />
               <span className="text-muted-foreground">
                 {healthiness}/5 Sunnhetsgrad
@@ -101,7 +101,7 @@ export function EditableMetadata({ isEditing }: EditableMetadataProps) {
         )}
       </div>
 
-      <div className="flex items-center gap-6 text-sm">
+      <div className="flex gap-6 text-sm">
         {isEditing ? (
           <>
             <Controller
@@ -117,6 +117,8 @@ export function EditableMetadata({ isEditing }: EditableMetadataProps) {
                       type="number"
                       min={0}
                       className="w-20"
+                      value={Number.isNaN(field.value) ? "" : field.value}
+                      onChange={(e) => field.onChange(parseInt(e.target.value))}
                     />
                     <InputGroupAddon align="inline-end">
                       <InputGroupText>min</InputGroupText>
@@ -142,6 +144,8 @@ export function EditableMetadata({ isEditing }: EditableMetadataProps) {
                       min={0}
                       step={0.01}
                       className="w-24"
+                      value={Number.isNaN(field.value) ? "" : field.value}
+                      onChange={(e) => field.onChange(parseInt(e.target.value))}
                     />
                     <InputGroupAddon align="inline-end">
                       <InputGroupText>kr</InputGroupText>

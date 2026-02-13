@@ -78,14 +78,18 @@ export const getRecipe = query({
 export const updateRecipe = mutation({
   args: {
     id: v.id("recipe"),
+    removeImage: v.boolean(),
     patch: v.object({
       title: v.optional(v.string()),
-      removeImage: v.optional(v.boolean()),
       imageId: v.optional(v.id("_storage")),
+      healthiness: v.optional(v.number()),
+      difficultyLevel: v.optional(v.number()),
+      timeMinutes: v.optional(v.number()),
+      price: v.optional(v.number()),
     }),
   },
-  handler: async (ctx, { id, patch }) => {
-    if (patch.imageId || patch.removeImage) {
+  handler: async (ctx, { id, removeImage, patch }) => {
+    if (patch.imageId || removeImage) {
       await Recipes.deleteImageIfExists(ctx, id);
     }
 

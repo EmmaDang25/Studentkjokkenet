@@ -71,12 +71,14 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
 
     setIsSaving(true);
     const patch: UpdateRecipePatch = {};
+    let removeImage = false;
+
     if (form.getFieldState("title").isDirty) {
       patch.title = values.title;
     }
     if (form.getFieldState("image").isDirty) {
       if (!values.image) {
-        patch.removeImage = true;
+        removeImage = true;
       } else if (values.image instanceof File) {
         const uploadUrl = await generateUploadUrl();
         if (uploadUrl) {
@@ -90,9 +92,22 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
         }
       }
     }
+    if (form.getFieldState("healthiness").isDirty) {
+      patch.healthiness = values.healthiness;
+    }
+    if (form.getFieldState("difficultyLevel").isDirty) {
+      patch.difficultyLevel = values.difficultyLevel;
+    }
+    if (form.getFieldState("timeMinutes").isDirty) {
+      patch.timeMinutes = values.timeMinutes;
+    }
+    if (form.getFieldState("price").isDirty) {
+      patch.price = values.price;
+    }
 
     await updateRecipe({
       id: recipe.id,
+      removeImage,
       patch,
     });
     setIsSaving(false);
