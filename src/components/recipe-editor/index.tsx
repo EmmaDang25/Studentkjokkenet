@@ -4,7 +4,7 @@ import { api } from "@/convex/_generated/api";
 import { RecipeSchema, recipeSchema } from "@/lib/validation/recipe";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FunctionArgs, FunctionReturnType } from "convex/server";
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { EditableImage } from "./editable-image";
 import { Button } from "../ui/button";
@@ -38,6 +38,23 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
       timeMinutes: recipe.timeMinutes,
     },
   });
+
+  const onRecipeUpdate = useEffectEvent(() => {
+    form.reset({
+      title: recipe.title,
+      difficultyLevel: recipe.difficultyLevel,
+      healthiness: recipe.healthiness,
+      image: recipe.imageUrl,
+      ingredients: recipe.ingredients,
+      preparation: recipe.preparation,
+      price: recipe.price,
+      timeMinutes: recipe.timeMinutes,
+    });
+  });
+
+  useEffect(() => {
+    onRecipeUpdate();
+  }, [recipe]);
 
   const updateRecipe = useMutation(api.recipes.updateRecipe);
   const generateUploadUrl = useMutation(api.recipes.generateUploadUrl);
