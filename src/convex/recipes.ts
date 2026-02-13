@@ -3,6 +3,7 @@ import { mutation, query } from "./_generated/server";
 import * as Recipes from "@/convex/model/recipes";
 import * as Ingredients from "@/convex/model/ingredients";
 import { getCurrentUser } from "./model/users";
+import { patchDoc } from "./model/patchHelpers";
 
 export const createRecipe = mutation({
   args: {
@@ -71,5 +72,23 @@ export const getRecipe = query({
   },
   handler: (ctx, args) => {
     return Recipes.getRecipe(ctx, args.recipeId);
+  },
+});
+
+export const updateRecipe = mutation({
+  args: {
+    id: v.id("recipe"),
+    patch: v.object({
+      title: v.optional(v.string()),
+      removeImage: v.optional(v.boolean()),
+      imageId: v.optional(v.id("_storage")),
+    }),
+  },
+  handler: async (ctx, { id, patch }) => {
+    if (patch.imageId || patch.removeImage) {
+      await Recipes.deleteImageIfExists(ctx, id);
+    }
+
+    return patchDoc(ctx, "recipe", id, patch);
   },
 });

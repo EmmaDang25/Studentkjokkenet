@@ -58,6 +58,7 @@ export async function getRecipe(ctx: QueryCtx, id: Id<"recipe">) {
   const ingredients = await listIngredients(ctx, recipe._id);
 
   return {
+    id: recipe._id,
     title: recipe.title,
     imageUrl,
     healthiness: recipe.healthiness,
@@ -72,4 +73,16 @@ export async function getRecipe(ctx: QueryCtx, id: Id<"recipe">) {
     price: recipe.price,
     ingredients,
   };
+}
+
+export async function deleteImageIfExists(
+  ctx: MutationCtx,
+  recipeId: Id<"recipe">,
+) {
+  const recipe = await ctx.db.get("recipe", recipeId);
+  if (!recipe || !recipe.imageId) {
+    return;
+  }
+
+  await ctx.storage.delete(recipe.imageId);
 }
