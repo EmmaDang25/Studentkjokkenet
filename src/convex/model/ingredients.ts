@@ -24,9 +24,9 @@ export async function listIngredients(ctx: QueryCtx, recipeId: Id<"recipe">) {
     .collect();
 
   return ingredients.map((ingredient) => ({
+    id: ingredient._id,
     name: ingredient.name,
     amount: ingredient.amount,
     unit: ingredient.unit,
   }));
 }
-

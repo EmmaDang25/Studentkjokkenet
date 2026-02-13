@@ -20,6 +20,7 @@ export const recipeSchema = z.object({
     .max(5, "Sunnhetsgraden må maks være 5"),
   ingredients: z.array(
     z.object({
+      id: z.string().optional(),
       name: z
         .string()
         .min(2, "Ingrediensnavnet må være minst 2 tegn")
