@@ -12,6 +12,8 @@ import { EditIcon } from "lucide-react";
 import { EditableTitle } from "./editable-title";
 import { StickySaveBar } from "./sticky-save-bar";
 import { useMutation } from "convex/react";
+import { EditableMetadata } from "./editable-metadata";
+import { StarRating } from "./star-rating";
 
 type UpdateRecipePatch = FunctionArgs<typeof api.recipes.updateRecipe>["patch"];
 
@@ -88,18 +90,33 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
           <EditableImage isEditing={isEditing} />
         </div>
 
-        <div className="flex items-center justify-between">
-          <EditableTitle isEditing={isEditing} />
-          {!isEditing && (
-            <Button
-              variant="secondary"
-              onClick={() => setIsEditing(true)}
-              className="flex items-center gap-2"
-            >
-              <EditIcon className="h-4 w-4" />
-              Rediger
-            </Button>
-          )}
+        <div className="border-border mx-auto max-w-3xl space-y-8 rounded-2xl border p-6 shadow-md">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <EditableTitle isEditing={isEditing} />
+              {!isEditing && (
+                <Button
+                  variant="secondary"
+                  onClick={() => setIsEditing(true)}
+                  className="flex items-center gap-2"
+                >
+                  <EditIcon className="h-4 w-4" />
+                  Rediger
+                </Button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-2 text-sm">
+              <StarRating value={recipe.averageRating ?? 0} />
+              <span className="text-muted-foreground">
+                {recipe.averageRating !== null
+                  ? recipe.averageRating.toFixed(1)
+                  : "Ingen vurderinger"}
+              </span>
+            </div>
+          </div>
+
+          <EditableMetadata isEditing={isEditing} />
         </div>
 
         {isEditing && (
