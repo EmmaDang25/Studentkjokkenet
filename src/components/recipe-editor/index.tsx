@@ -3,12 +3,17 @@
 import { api } from "@/convex/_generated/api";
 import { RecipeSchema, recipeSchema } from "@/lib/validation/recipe";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FunctionReturnType } from "convex/server";
+import { FunctionArgs, FunctionReturnType } from "convex/server";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { EditableImage } from "./editable-image";
 import { Button } from "../ui/button";
 import { EditIcon } from "lucide-react";
+import { EditableTitle } from "./editable-title";
+import { StickySaveBar } from "./sticky-save-bar";
+import { useMutation } from "convex/react";
+
+type UpdateRecipePatch = FunctionArgs<typeof api.recipes.updateRecipe>["patch"];
 
 type RecipeEditorProps = {
   recipe: NonNullable<FunctionReturnType<typeof api.recipes.getRecipe>>;
@@ -16,6 +21,7 @@ type RecipeEditorProps = {
 
 export function RecipeEditor({ recipe }: RecipeEditorProps) {
   const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   const form = useForm<RecipeSchema>({
     resolver: zodResolver(recipeSchema),
@@ -31,20 +37,59 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
     },
   });
 
-  const onSubmit = (values: RecipeSchema) => {
-    console.log(values);
+  const updateRecipe = useMutation(api.recipes.updateRecipe);
+  const generateUploadUrl = useMutation(api.recipes.generateUploadUrl);
+
+  const onCancel = () => {
+    form.reset();
     setIsEditing(false);
+  };
+
+  const onSubmit = async (values: RecipeSchema) => {
+    if (!form.formState.isDirty) {
+      return;
+    }
+
+    setIsSaving(true);
+    const patch: UpdateRecipePatch = {};
+    if (form.getFieldState("title").isDirty) {
+      patch.title = values.title;
+    }
+    if (form.getFieldState("image").isDirty) {
+      if (!values.image) {
+        patch.removeImage = true;
+      } else if (values.image instanceof File) {
+        const uploadUrl = await generateUploadUrl();
+        if (uploadUrl) {
+          const result = await fetch(uploadUrl, {
+            method: "POST",
+            headers: { "Content-Type": values.image.type },
+            body: values.image,
+          });
+          const { storageId } = await result.json();
+          patch.imageId = storageId;
+        }
+      }
+    }
+
+    await updateRecipe({
+      id: recipe.id,
+      patch,
+    });
+    setIsSaving(false);
+    setIsEditing(false);
+    form.reset(values);
   };
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 pb-28">
         <div className="mx-auto max-w-3xl">
           <EditableImage isEditing={isEditing} />
         </div>
 
         <div className="flex items-center justify-between">
-          <div />
+          <EditableTitle isEditing={isEditing} />
           {!isEditing && (
             <Button
               variant="secondary"
@@ -56,6 +101,14 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
             </Button>
           )}
         </div>
+
+        {isEditing && (
+          <StickySaveBar
+            onCancel={onCancel}
+            saving={isSaving}
+            disabled={!form.formState.isDirty}
+          />
+        )}
       </form>
     </FormProvider>
   );
