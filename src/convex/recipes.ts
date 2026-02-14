@@ -86,6 +86,7 @@ export const updateRecipe = mutation({
       difficultyLevel: v.optional(v.number()),
       timeMinutes: v.optional(v.number()),
       price: v.optional(v.number()),
+      preparation: v.optional(v.string()),
     }),
     updatedIngredients: v.array(
       v.object({

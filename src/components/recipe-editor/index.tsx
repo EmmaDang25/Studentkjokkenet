@@ -16,6 +16,7 @@ import { EditableMetadata } from "./editable-metadata";
 import { StarRating } from "./star-rating";
 import { EditableIngredients } from "./editable-ingredients";
 import { Id } from "@/convex/_generated/dataModel";
+import { EditablePreparation } from "./editable-preparation";
 
 type UpdateRecipePatch = FunctionArgs<typeof api.recipes.updateRecipe>["patch"];
 
@@ -107,6 +108,9 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
     if (form.getFieldState("price").isDirty) {
       patch.price = values.price;
     }
+    if (form.getFieldState("preparation").isDirty) {
+      patch.preparation = values.preparation;
+    }
 
     const updatedIngredients = values.ingredients.map((ingredient) => ({
       id: ingredient.id ? (ingredient.id as Id<"ingredient">) : undefined,
@@ -128,12 +132,12 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 pb-28">
-        <div className="mx-auto max-w-3xl">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-16 pb-28">
+        <div className="mx-auto max-w-4xl">
           <EditableImage isEditing={isEditing} />
         </div>
 
-        <div className="border-border mx-auto max-w-3xl space-y-8 rounded-2xl border p-6 shadow-md">
+        <div className="border-border mx-auto space-y-8 rounded-2xl border p-6 shadow-md">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <EditableTitle isEditing={isEditing} />
@@ -165,9 +169,12 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
         <div className="flex items-start gap-6">
           <EditableIngredients
             isEditing={isEditing}
-            className="sticky top-4 flex-4"
+            className="sticky top-4 flex-3"
           />
-          <div className="min-h-screen flex-7 rounded-2xl border" />
+          <EditablePreparation
+            isEditing={isEditing}
+            className="flex-4 rounded-2xl border p-6"
+          />
         </div>
 
         {isEditing && (
