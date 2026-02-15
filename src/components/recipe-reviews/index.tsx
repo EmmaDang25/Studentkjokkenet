@@ -45,7 +45,7 @@ export function RecipeReviews({
       createdAt: Date.now(),
     };
     startTransition(async () => {
-      setOptimisticComments((prev) => [...prev, newComment]);
+      setOptimisticComments((prev) => [newComment, ...prev]);
       await createComment({
         recipeId,
         text,

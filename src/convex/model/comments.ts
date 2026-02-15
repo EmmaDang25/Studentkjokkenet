@@ -19,6 +19,7 @@ export async function listComments(ctx: QueryCtx, recipeId: Id<"recipe">) {
   const comments = await ctx.db
     .query("comment")
     .withIndex("by_recipe", (q) => q.eq("recipeId", recipeId))
+    .order("desc")
     .collect();
 
   return Promise.all(

@@ -2,10 +2,14 @@ import { commentSchema, CommentSchema } from "@/lib/validation/comment";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { Field, FieldError, FieldLabel } from "../ui/field";
-import { Textarea } from "../ui/textarea";
-import { Button } from "../ui/button";
 import { useState } from "react";
 import { toast } from "sonner";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupTextarea,
+} from "../ui/input-group";
 
 type CommentFormProps = {
   onAddComment: (text: string) => void;
@@ -42,15 +46,35 @@ export function CommentForm({ onAddComment }: CommentFormProps) {
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor={field.name}>Kommentar</FieldLabel>
-            <Textarea id={field.name} {...field} />
+            <InputGroup>
+              <InputGroupTextarea
+                id={field.name}
+                {...field}
+                className="resize-none"
+                rows={4}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                    e.preventDefault();
+                    form.handleSubmit(onSubmit)();
+                  }
+                }}
+              />
+              <InputGroupAddon align="block-end">
+                <InputGroupButton
+                  className="ml-auto"
+                  size="sm"
+                  type="submit"
+                  variant="default"
+                  disabled={isSubmitting}
+                >
+                  Send
+                </InputGroupButton>
+              </InputGroupAddon>
+            </InputGroup>
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
           </Field>
         )}
       />
-
-      <Button type="submit" disabled={isSubmitting}>
-        Send
-      </Button>
     </form>
   );
 }
