@@ -1,6 +1,8 @@
 "use client";
 
 import { RecipeEditor } from "@/components/recipe-editor";
+import { RecipeReviews } from "@/components/recipe-reviews";
+import { Separator } from "@/components/ui/separator";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { useQuery } from "convex/react";
@@ -32,5 +34,15 @@ export default function RecipePage({ params }: RecipePageProps) {
     return null;
   }
 
-  return <RecipeEditor recipe={recipe} />;
+  return (
+    <div className="space-y-16">
+      <RecipeEditor recipe={recipe} />
+      <Separator />
+      <RecipeReviews
+        recipeId={recipe.id}
+        givenRating={recipe.givenRating}
+        comments={recipe.comments}
+      />
+    </div>
+  );
 }
