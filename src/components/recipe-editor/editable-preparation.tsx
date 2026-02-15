@@ -1,6 +1,6 @@
 import { RecipeSchema } from "@/lib/validation/recipe";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
-import { Field, FieldDescription, FieldError, FieldLabel } from "../ui/field";
+import { Field, FieldDescription, FieldError } from "../ui/field";
 import { Textarea } from "../ui/textarea";
 
 type EditablePreparationProps = {
