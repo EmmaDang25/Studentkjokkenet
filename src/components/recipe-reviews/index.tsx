@@ -70,7 +70,7 @@ export function RecipeReviews({
   };
 
   return (
-    <Card className="mx-auto max-w-3xl rounded-2xl shadow-md">
+    <Card className="mx-auto max-w-4xl rounded-2xl shadow-md">
       <CardContent className="space-y-6 p-6">
         <RatingSelector recipeId={recipeId} givenRating={givenRating} />
 

@@ -141,7 +141,7 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
           <EditableImage isEditing={isEditing} />
         </div>
 
-        <div className="border-border mx-auto space-y-8 rounded-2xl border p-6 shadow-md">
+        <div className="border-border mx-auto max-w-4xl space-y-8 rounded-2xl border p-6 shadow-md">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <EditableTitle isEditing={isEditing} />
