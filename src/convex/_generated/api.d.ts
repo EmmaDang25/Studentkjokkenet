@@ -8,7 +8,9 @@
  * @module
  */
 
+import type * as comments from "../comments.js";
 import type * as http from "../http.js";
+import type * as model_comments from "../model/comments.js";
 import type * as model_ingredients from "../model/ingredients.js";
 import type * as model_patchHelpers from "../model/patchHelpers.js";
 import type * as model_ratings from "../model/ratings.js";
@@ -25,7 +27,9 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  comments: typeof comments;
   http: typeof http;
+  "model/comments": typeof model_comments;
   "model/ingredients": typeof model_ingredients;
   "model/patchHelpers": typeof model_patchHelpers;
   "model/ratings": typeof model_ratings;
