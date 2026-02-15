@@ -13,7 +13,7 @@ export function StarRating({ value }: StarRatingProps) {
           key={i}
           className={cn(
             "text-muted-foreground h-4 w-4",
-            i + 1 < value && "fill-amber-400 text-amber-400",
+            i + 1 <= value && "fill-amber-400 text-amber-400",
           )}
         />
       ))}
