@@ -11,7 +11,7 @@ import { Button } from "../ui/button";
 import { EditIcon } from "lucide-react";
 import { EditableTitle } from "./editable-title";
 import { StickySaveBar } from "./sticky-save-bar";
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { EditableMetadata } from "./editable-metadata";
 import { StarRating } from "./star-rating";
 import { EditableIngredients } from "./editable-ingredients";
@@ -61,6 +61,7 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
 
   const updateRecipe = useMutation(api.recipes.updateRecipe);
   const generateUploadUrl = useMutation(api.recipes.generateUploadUrl);
+  const user = useQuery(api.users.getCurrentUser);
 
   const onCancel = () => {
     form.reset();
@@ -130,6 +131,8 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
     form.reset(values);
   };
 
+  const isAuthor = user?.id === recipe.author.id;
+
   return (
     <FormProvider {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-16 pb-28">
@@ -141,7 +144,7 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <EditableTitle isEditing={isEditing} />
-              {!isEditing && (
+              {!isEditing && isAuthor && (
                 <Button
                   variant="secondary"
                   onClick={() => setIsEditing(true)}
