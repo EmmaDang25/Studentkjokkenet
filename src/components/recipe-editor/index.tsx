@@ -17,6 +17,7 @@ import { StarRating } from "./star-rating";
 import { EditableIngredients } from "./editable-ingredients";
 import { Id } from "@/convex/_generated/dataModel";
 import { EditablePreparation } from "./editable-preparation";
+import { Separator } from "../ui/separator";
 
 type UpdateRecipePatch = FunctionArgs<typeof api.recipes.updateRecipe>["patch"];
 
@@ -135,7 +136,7 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-16 pb-28">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-16">
         <div className="mx-auto max-w-4xl">
           <EditableImage isEditing={isEditing} />
         </div>
@@ -168,6 +169,8 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
 
           <EditableMetadata isEditing={isEditing} />
         </div>
+
+        <Separator />
 
         <div className="flex items-start gap-6">
           <EditableIngredients
