@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,11 +31,11 @@ export default function CardImage() {
           <img
             src={recipe.imageUrl || "https://avatar.vercel.sh/shadcn1"}
             alt="Event cover"
-            className="relative z-20 aspect-video w-full object-cover brightness-60 grayscale dark:brightness-40"
+            className="relative z-20 aspect-video w-full object-cover brightness-90 dark:brightness-30"
           />
           <CardHeader>
             <CardAction>
-              <Badge variant="secondary"></Badge>
+              <Badge variant="secondary"> </Badge>
             </CardAction>
             <CardTitle>{recipe.title}</CardTitle>
             <CardDescription>
@@ -44,6 +45,12 @@ export default function CardImage() {
                 <li>tidsbruk: {recipe.timeMinutes} min</li>
               </ul>
             </CardDescription>
+            <Button asChild>
+              <Link href={`/oppskrifter/${recipe.id}`}>
+                {" "}
+                Trykk for å se mer{" "}
+              </Link>
+            </Button>
           </CardHeader>
           <CardFooter>
             {/* <Button className="w-full">View Event</Button> */}
