@@ -3,6 +3,7 @@ import { mutation, query } from "./_generated/server";
 import * as Recipes from "@/convex/model/recipes";
 import * as Ingredients from "@/convex/model/ingredients";
 import { getCurrentUser } from "./model/users";
+import { patchDoc } from "./model/patchHelpers";
 
 export const createRecipe = mutation({
   args: {
@@ -61,6 +62,66 @@ export const generateUploadUrl = mutation({
 export const listRecipes = query({
   args: {},
   handler: async (ctx) => {
-    return await  Recipes.listRecipes(ctx);
+    return await Recipes.listRecipes(ctx);
+  },
+});
+
+export const getRecipe = query({
+  args: {
+    recipeId: v.id("recipe"),
+  },
+  handler: (ctx, args) => {
+    return Recipes.getRecipe(ctx, args.recipeId);
+  },
+});
+
+export const updateRecipe = mutation({
+  args: {
+    id: v.id("recipe"),
+    removeImage: v.boolean(),
+    patch: v.object({
+      title: v.optional(v.string()),
+      imageId: v.optional(v.id("_storage")),
+      healthiness: v.optional(v.number()),
+      difficultyLevel: v.optional(v.number()),
+      timeMinutes: v.optional(v.number()),
+      price: v.optional(v.number()),
+      preparation: v.optional(v.string()),
+    }),
+    updatedIngredients: v.array(
+      v.object({
+        id: v.optional(v.id("ingredient")),
+        name: v.string(),
+        amount: v.number(),
+        unit: v.string(),
+      }),
+    ),
+  },
+  handler: async (ctx, { id, removeImage, patch, updatedIngredients }) => {
+    if (patch.imageId || removeImage) {
+      await Recipes.deleteImageIfExists(ctx, id);
+    }
+
+    await patchDoc(ctx, "recipe", id, patch);
+
+    Promise.all(
+      updatedIngredients.map(async (ingredient) => {
+        if (ingredient.id) {
+          await patchDoc(ctx, "ingredient", ingredient.id, {
+            name: ingredient.name,
+            amount: ingredient.amount,
+            unit: ingredient.unit,
+          });
+        } else {
+          await Ingredients.createIngredient(
+            ctx,
+            ingredient.name,
+            ingredient.amount,
+            ingredient.unit,
+            id,
+          );
+        }
+      }),
+    );
   },
 });

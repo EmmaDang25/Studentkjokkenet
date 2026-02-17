@@ -18,4 +18,14 @@ export default defineSchema({
     unit: v.string(),
     recipeId: v.id("recipe"),
   }).index("by_recipeId", ["recipeId"]),
-},);
+  rating: defineTable({
+    value: v.number(),
+    recipeId: v.id("recipe"),
+    userId: v.string(),
+  }).index("by_recipe_user", ["recipeId", "userId"]),
+  comment: defineTable({
+    recipeId: v.id("recipe"),
+    authorId: v.string(),
+    text: v.string(),
+  }).index("by_recipe", ["recipeId"]),
+});
