@@ -3,6 +3,7 @@ import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { ConvexClientProvider } from "@/providers/convex-client-provider";
 import { getToken } from "@/lib/auth-server";
+import { Toaster } from "@/components/ui/sonner";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -35,6 +36,7 @@ export default async function RootLayout({
       >
         <ConvexClientProvider initialToken={token}>
           {children}
+          <Toaster />
         </ConvexClientProvider>
       </body>
     </html>

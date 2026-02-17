@@ -25,7 +25,7 @@ export function ClientLayout({ preloadedUser, children }: ClientLayoutProps) {
   return (
     <div>
       <Header />
-      <main className="container mx-auto pt-4">{children}</main>
+      <main className="container mx-auto px-4 pt-4">{children}</main>
     </div>
   );
 }
