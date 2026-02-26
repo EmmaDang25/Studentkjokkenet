@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils"
 function Slider({
   className,
   value,
+  defaultValue,
   min,
   max,
   step,
@@ -21,6 +22,8 @@ function Slider({
     () =>
       Array.isArray(value)
         ? value
+        : Array.isArray(defaultValue)
+        ? defaultValue
         : [min, max],
     [value, min, max]
   );
@@ -34,6 +37,7 @@ function Slider({
     <SliderPrimitive.Root
       data-slot="slider"
       value={value}
+      defaultValue={defaultValue}
       min={min}
       max={max}
       step={step}
