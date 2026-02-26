@@ -25,13 +25,19 @@ erDiagram
     }
 
     RATING {
-        value int
+        int value 
+    }
+
+    FAVORITES {
+
     }
 
     USER ||--o{ RECIPE : creates
     RECIPE ||--o{ INGREDIENT : contains
     USER ||--o{RATING : gives
     RATING }o--||RECIPE : regarding
+    USER ||--o{FAVORITES: has
+    FAVORITES || --o{RECIPE : regarding
 
 
 ```
