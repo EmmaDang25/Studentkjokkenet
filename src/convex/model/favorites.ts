@@ -39,3 +39,17 @@ export async function toggleFavorite(
 
 };
 
+export async function listFavorites(ctx: QueryCtx, userId: string) {
+  const favorites = await ctx.db
+    .query("favorites")
+    .withIndex("by_userId", (q) => q.eq("userId", userId))
+    .collect();
+
+  return favorites.map((f) => ({
+    userId: f.userId,
+    recipeId: f.recipeId,
+  }));
+}
+
+
+

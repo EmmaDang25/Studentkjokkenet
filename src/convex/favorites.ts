@@ -29,5 +29,17 @@ export const isFavorite = query({
 
     return await Favorites.isFavorite(ctx, args.recipeId, user.id);
   },
+
+});
+
+export const listFavorites = query({
+  handler: async (ctx, args) => {
+    const user = await Users.getCurrentUser(ctx);
+    if (!user) {
+      return null;
+    }
+    return await Favorites.listFavorites(ctx, user.id);
+  },
+  
 });
 
