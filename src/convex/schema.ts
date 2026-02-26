@@ -28,4 +28,9 @@ export default defineSchema({
     authorId: v.string(),
     text: v.string(),
   }).index("by_recipe", ["recipeId"]),
+  favorites: defineTable({
+    recipeId: v.id("recipe"), 
+    userId: v.string(),
+  }).index("by_recipe_user", ["recipeId", "userId"]),
+  
 });
