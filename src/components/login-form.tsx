@@ -48,7 +48,11 @@ export function LoginForm() {
   };
 
   return (
-    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+    <form
+      onSubmit={form.handleSubmit(onSubmit)}
+      className="space-y-4"
+      data-test="login-form"
+    >
       <FieldGroup>
         <Controller
           name="email"
@@ -59,6 +63,7 @@ export function LoginForm() {
                 type="email"
                 placeholder="Skriv inn email"
                 className="text-center text-lg font-medium"
+                data-test="email"
                 {...field}
               />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -74,6 +79,7 @@ export function LoginForm() {
                 type="password"
                 placeholder="Skriv inn passord"
                 className="text-center text-lg font-medium"
+                data-test="password"
                 {...field}
               />
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -94,6 +100,7 @@ export function LoginForm() {
         type="submit"
         className="w-full py-3 font-semibold"
         size="lg"
+        data-test="submit"
       >
         Logg inn
       </Button>
