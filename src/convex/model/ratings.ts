@@ -4,7 +4,7 @@ import { MutationCtx, QueryCtx } from "../_generated/server";
 import { TableAggregate } from "@convex-dev/aggregate";
 import { getCurrentUser } from "./users";
 
-const aggregateRatingByRecipe = new TableAggregate<{
+export const aggregateRatingByRecipe = new TableAggregate<{
   Key: [Id<"recipe">, number];
   DataModel: DataModel;
   TableName: "rating";

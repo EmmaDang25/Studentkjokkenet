@@ -4,6 +4,7 @@ import { authComponent, createAuth } from "./auth";
 import { fakerNB_NO as faker } from "@faker-js/faker";
 import { createRecipe } from "./model/recipes";
 import { createIngredient } from "./model/ingredients";
+import { aggregateRatingByRecipe } from "./model/ratings";
 
 export default internalMutation({
   args: {},
@@ -62,6 +63,7 @@ async function clearRecipes(ctx: MutationCtx) {
   deleteTable(ctx, "ingredient");
   deleteTable(ctx, "comment");
   deleteTable(ctx, "rating");
+  await aggregateRatingByRecipe.clear(ctx);
 }
 
 async function deleteTable(ctx: MutationCtx, tablename: TableNames) {
