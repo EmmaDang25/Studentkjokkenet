@@ -1,6 +1,6 @@
 describe("Authentication", () => {
   it("should prompt for login", () => {
-    cy.visit("http://localhost:3000");
+    cy.visit("/");
     cy.get("input[type=email]").should("be.visible").type("test@test.no");
     cy.get("input[type=password]").should("be.visible").type("testpassord123");
     cy.get("button[type=submit]").click();
