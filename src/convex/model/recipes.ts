@@ -54,7 +54,7 @@ export async function getRecipe(ctx: QueryCtx, id: Id<"recipe">) {
 
   const imageUrl =
     (recipe.imageId && (await ctx.storage.getUrl(recipe.imageId))) || null;
-  const author = (await authComponent.getAnyUserById(ctx, recipe.authorId))!;
+  const author = (await ctx.db.get("user", recipe.authorId))!;
   const givenRating = await getGivenRating(ctx, recipe._id);
   const averageRating = await recipeAverageRating(ctx, recipe._id);
   const ingredients = await listIngredients(ctx, recipe._id);

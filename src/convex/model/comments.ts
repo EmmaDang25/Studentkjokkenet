@@ -28,7 +28,7 @@ export async function listComments(ctx: QueryCtx, recipeId: Id<"recipe">) {
       text: comment.text,
       author: {
         id: comment.authorId,
-        name: (await authComponent.getAnyUserById(ctx, comment.authorId))?.name,
+        name: (await ctx.db.get(comment.authorId))!.name,
       },
       createdAt: comment._creationTime,
     })),

@@ -29,6 +29,7 @@ export default defineSchema({
     text: v.string(),
   }).index("by_recipe", ["recipeId"]),
   user: defineTable({
+    name: v.string(),
     email: v.string(),
     authId: v.string(),
   })

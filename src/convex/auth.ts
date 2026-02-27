@@ -23,6 +23,7 @@ export const authComponent = createClient<DataModel, typeof authSchema>(
       user: {
         onCreate: async (ctx, authUser) => {
           await ctx.db.insert("user", {
+            name: authUser.name,
             email: authUser.email,
             authId: authUser._id,
           });
