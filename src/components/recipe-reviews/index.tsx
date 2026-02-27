@@ -40,7 +40,7 @@ export function RecipeReviews({
   const addComment = async (text: string) => {
     const newComment: Comments[number] = {
       id: "temp-id" as Id<"comment">,
-      author: { id: user.id, name: user?.name || "?" },
+      author: { id: user._id, name: user?.name || "?" },
       text,
       createdAt: Date.now(),
     };
@@ -79,7 +79,7 @@ export function RecipeReviews({
         <CommentForm onAddComment={addComment} />
         <CommentList
           comments={optimisticComments}
-          userId={user.id}
+          userId={user._id}
           onDelete={removeComment}
         />
       </CardContent>
