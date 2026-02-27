@@ -1,6 +1,6 @@
 describe("template spec", () => {
   it("passes", () => {
-    cy.login("Test Account", "test@test.no", "testpassord123");
+    cy.login("test@test.no", "testpassord123");
     cy.visit("/opprett");
     cy.get("input[name=title]").type("Test Recipe");
     cy.get("input[name=price]").type("20");
