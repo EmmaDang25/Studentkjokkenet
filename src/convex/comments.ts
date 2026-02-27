@@ -14,7 +14,7 @@ export const createComment = mutation({
       return;
     }
 
-    return await Comments.createComment(ctx, recipeId, user.id, text);
+    return await Comments.createComment(ctx, recipeId, user._id, text);
   },
 });
 
@@ -28,6 +28,6 @@ export const deleteComment = mutation({
       return;
     }
 
-    await Comments.deleteComment(ctx, id, user.id);
+    await Comments.deleteComment(ctx, id, user._id);
   },
 });

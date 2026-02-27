@@ -14,6 +14,6 @@ export const rate = mutation({
       return null;
     }
 
-    return await Ratings.rate(ctx, args.recipeId, user.id, args.value);
+    return await Ratings.rate(ctx, args.recipeId, user._id, args.value);
   },
 });

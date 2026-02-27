@@ -9,7 +9,7 @@ export default defineSchema({
     timeMinutes: v.number(),
     price: v.number(),
     preparation: v.string(),
-    authorId: v.string(),
+    authorId: v.id("user"),
     imageId: v.optional(v.id("_storage")),
   }).index("by_title", ["title"]),
   ingredient: defineTable({
@@ -21,11 +21,17 @@ export default defineSchema({
   rating: defineTable({
     value: v.number(),
     recipeId: v.id("recipe"),
-    userId: v.string(),
+    userId: v.id("user"),
   }).index("by_recipe_user", ["recipeId", "userId"]),
   comment: defineTable({
     recipeId: v.id("recipe"),
-    authorId: v.string(),
+    authorId: v.id("user"),
     text: v.string(),
   }).index("by_recipe", ["recipeId"]),
+  user: defineTable({
+    email: v.string(),
+    authId: v.string(),
+  })
+    .index("by_email", ["email"])
+    .index("by_authId", ["authId"]),
 });

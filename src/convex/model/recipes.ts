@@ -1,6 +1,6 @@
 import { Id } from "../_generated/dataModel";
 import { MutationCtx, QueryCtx } from "../_generated/server";
-import { authComponent } from "../betterAuth/auth";
+import { authComponent } from "../auth";
 import { listComments } from "./comments";
 import { listIngredients } from "./ingredients";
 import { getGivenRating, recipeAverageRating } from "./ratings";
@@ -13,7 +13,7 @@ export async function createRecipe(
   timeMinutes: number,
   price: number,
   preparation: string,
-  authorId: string,
+  authorId: Id<"user">,
   imageId?: Id<"_storage">,
 ) {
   const recipeId = await ctx.db.insert("recipe", {

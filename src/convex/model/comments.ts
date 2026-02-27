@@ -1,11 +1,11 @@
 import { Id } from "../_generated/dataModel";
 import { MutationCtx, QueryCtx } from "../_generated/server";
-import { authComponent } from "../betterAuth/auth";
+import { authComponent } from "../auth";
 
 export async function createComment(
   ctx: MutationCtx,
   recipeId: Id<"recipe">,
-  authorId: string,
+  authorId: Id<"user">,
   text: string,
 ) {
   return await ctx.db.insert("comment", {
