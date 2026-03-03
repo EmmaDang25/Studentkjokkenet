@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Toggle } from "@/components/ui/toggle";
+import { HeartIcon} from "lucide-react";
+
 import {
   Card,
   CardAction,
@@ -11,7 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { api } from "@/convex/_generated/api";
-import { useQuery } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import {
   SidebarHeader,
   SidebarProvider,
@@ -22,6 +25,10 @@ import { Slider } from "@/components/ui/slider";
 
 export default function CardImage() {
   const recipes = useQuery(api.recipes.listRecipes);
+  const favorites = useQuery(api.favorites.listFavorites, {});
+  const toggleFavorite = useMutation(api.favorites.toggleFavorite);
+  const favoriteRecipeIds = new Set((favorites ?? []).map((favorite) => favorite.recipeId));
+
   if (recipes == undefined) {
     return null;
   }
@@ -84,6 +91,18 @@ export default function CardImage() {
                       <Badge variant="secondary"> </Badge>
                     </CardAction>
                     <CardTitle>{recipe.title}</CardTitle>
+                  <div className="absolute right-2 z-30 flex">
+                    <Toggle
+                      aria-label="Toggle Favorite"
+                      size="sm"
+                      variant="outline"
+                      className="data-[state=on]:border-red-300 data-[state=on]:bg-red-100"
+                      pressed={favoriteRecipeIds.has(recipe.id)}
+                      onPressedChange={() => void toggleFavorite({ recipeId: recipe.id })}
+                    >
+                      <HeartIcon className="size-7 transition-colors group-data-[state=off]/toggle:text-red-500 group-data-[state=on]/toggle:text-red-500 group-data-[state=on]/toggle:fill-red-500" />
+                    </Toggle>
+                  </div>
                     <CardDescription>
                       <ul>
                         <li>sunnhet: {recipe.healthiness}</li>
@@ -109,3 +128,4 @@ export default function CardImage() {
     </div>
   );
 }
+
