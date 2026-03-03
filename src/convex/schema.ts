@@ -35,4 +35,10 @@ export default defineSchema({
   })
     .index("by_email", ["email"])
     .index("by_authId", ["authId"]),
+  favorites: defineTable({
+    recipeId: v.id("recipe"),
+    userId: v.id("user"),
+  })
+    .index("by_recipe_user", ["recipeId", "userId"])
+    .index("by_userId", ["userId"]),
 });
