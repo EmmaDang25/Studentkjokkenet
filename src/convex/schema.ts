@@ -32,6 +32,17 @@ export default defineSchema({
     name: v.string(),
     email: v.string(),
     authId: v.string(),
+    menu: v.optional(
+      v.object({
+        monday: v.array(v.id("recipe")),
+        tuesday: v.array(v.id("recipe")),
+        wednesday: v.array(v.id("recipe")),
+        thurdsay: v.array(v.id("recipe")),
+        friday: v.array(v.id("recipe")),
+        saturday: v.array(v.id("recipe")),
+        sunday: v.array(v.id("recipe")),
+      }),
+    ),
   })
     .index("by_email", ["email"])
     .index("by_authId", ["authId"]),
