@@ -4,7 +4,7 @@ import { MutationCtx, QueryCtx } from "../_generated/server";
 import { TableAggregate } from "@convex-dev/aggregate";
 import { getCurrentUser } from "./users";
 
-const aggregateRatingByRecipe = new TableAggregate<{
+export const aggregateRatingByRecipe = new TableAggregate<{
   Key: [Id<"recipe">, number];
   DataModel: DataModel;
   TableName: "rating";
@@ -16,7 +16,7 @@ const aggregateRatingByRecipe = new TableAggregate<{
 export async function rate(
   ctx: MutationCtx,
   recipeId: Id<"recipe">,
-  userId: string,
+  userId: Id<"user">,
   value: number,
 ) {
   const existingRating = await ctx.db
@@ -66,7 +66,7 @@ export async function getGivenRating(ctx: QueryCtx, recipeId: Id<"recipe">) {
   const rating = await ctx.db
     .query("rating")
     .withIndex("by_recipe_user", (q) =>
-      q.eq("recipeId", recipeId).eq("userId", user.id),
+      q.eq("recipeId", recipeId).eq("userId", user._id),
     )
     .first();
 

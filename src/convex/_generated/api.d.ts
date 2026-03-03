@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as auth from "../auth.js";
 import type * as comments from "../comments.js";
 import type * as favorites from "../favorites.js";
 import type * as http from "../http.js";
@@ -20,6 +21,7 @@ import type * as model_recipes from "../model/recipes.js";
 import type * as model_users from "../model/users.js";
 import type * as ratings from "../ratings.js";
 import type * as recipes from "../recipes.js";
+import type * as seed from "../seed.js";
 import type * as users from "../users.js";
 
 import type {
@@ -29,6 +31,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  auth: typeof auth;
   comments: typeof comments;
   favorites: typeof favorites;
   http: typeof http;
@@ -41,6 +44,7 @@ declare const fullApi: ApiFromModules<{
   "model/users": typeof model_users;
   ratings: typeof ratings;
   recipes: typeof recipes;
+  seed: typeof seed;
   users: typeof users;
 }>;
 

@@ -31,7 +31,7 @@ export const createRecipe = mutation({
       args.timeMinutes,
       args.price,
       args.preparation,
-      authenticatedAuthorId?.id,
+      authenticatedAuthorId?._id,
       args.imageId,
     );
 

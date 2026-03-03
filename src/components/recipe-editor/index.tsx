@@ -132,7 +132,7 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
     form.reset(values);
   };
 
-  const isAuthor = user?.id === recipe.author.id;
+  const isAuthor = user?._id === recipe.author.id;
 
   return (
     <FormProvider {...form}>

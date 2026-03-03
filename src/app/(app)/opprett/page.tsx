@@ -29,27 +29,23 @@ const recipeFormSchema = z.object({
   ]),
   price: z.union([
     z.literal(""),
-    z.coerce
-      .number()
-      .positive({ message: "Prisen må være mer enn 0 kr" }),
+    z.coerce.number().positive({ message: "Prisen må være mer enn 0 kr" }),
   ]),
   timeMinutes: z.union([
     z.literal(""),
     z.coerce
       .number()
       .min(1, { message: "Tidsanslaget må være mer enn 0 minutter" })
-      .max(3000, { message: "Tidsanslaget kan ikke være mer enn 50 timer (3000 minutter)" }),
+      .max(3000, {
+        message: "Tidsanslaget kan ikke være mer enn 50 timer (3000 minutter)",
+      }),
   ]),
-  difficulty: z
-    .string()
-    .refine((val) => val !== "0" && val !== "", {
-      message: "Du må velge en vanskelighetsgrad",
-    }),
-  healthiness: z
-    .string()
-    .refine((val) => val !== "0" && val !== "", {
-      message: "Du må velge en sunnhetsgrad",
-    }),
+  difficulty: z.string().refine((val) => val !== "0" && val !== "", {
+    message: "Du må velge en vanskelighetsgrad",
+  }),
+  healthiness: z.string().refine((val) => val !== "0" && val !== "", {
+    message: "Du må velge en sunnhetsgrad",
+  }),
   ingredientName: z.union([
     z.literal(""),
     z
@@ -59,9 +55,7 @@ const recipeFormSchema = z.object({
   ]),
   amount: z.union([
     z.literal(""),
-    z.coerce
-      .number()
-      .positive({ message: "Mengden må være mer enn 0" }),
+    z.coerce.number().positive({ message: "Mengden må være mer enn 0" }),
   ]),
   unit: z.union([
     z.literal(""),
@@ -75,7 +69,9 @@ const recipeFormSchema = z.object({
     z
       .string()
       .min(10, { message: "Fremgangsmåten må være minst 10 tegn" })
-      .max(10000, { message: "Fremgangsmåten kan ikke være mer enn 10 000 tegn" }),
+      .max(10000, {
+        message: "Fremgangsmåten kan ikke være mer enn 10 000 tegn",
+      }),
   ]),
 });
 
@@ -83,7 +79,7 @@ export default function Create() {
   const router = useRouter();
   const createRecipe = useMutation(api.recipes.createRecipe);
   const generateUploadUrl = useMutation(api.recipes.generateUploadUrl);
-  
+
   const {
     register,
     control,
@@ -104,7 +100,7 @@ export default function Create() {
   const timeMinutes = watch("timeMinutes");
   const difficulty = watch("difficulty");
   const healthiness = watch("healthiness");
-  
+
   const [ingredients, setIngredients] = useState<
     { name: string; amount: string; unit: string }[]
   >([]);
@@ -255,7 +251,11 @@ export default function Create() {
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-4">
           <h1 className="text-3xl font-bold">Opprett en oppskrift</h1>
-          <Button onClick={handlePublish} disabled={isSubmitting}>
+          <Button
+            onClick={handlePublish}
+            disabled={isSubmitting}
+            data-test="submit"
+          >
             {isSubmitting ? "Publiserer..." : "Publiser"}
           </Button>
         </div>
@@ -271,6 +271,7 @@ export default function Create() {
             type="file"
             accept="image/*"
             onChange={handleImageChange}
+            data-test="image"
           />
           {imagePreview ? (
             <img
@@ -290,6 +291,7 @@ export default function Create() {
           id="recipe-title"
           placeholder="Skriv inn tittel"
           className="w-82"
+          data-test="title"
           {...register("title")}
         />
         {errors.title && (
@@ -308,6 +310,7 @@ export default function Create() {
             placeholder="0"
             min={1}
             className="w-50"
+            data-test="price"
             {...register("price")}
           />
           {errors.price && (
@@ -327,10 +330,13 @@ export default function Create() {
             placeholder="30"
             min={1}
             className="w-50"
+            data-test="time-minutes"
             {...register("timeMinutes")}
           />
           {errors.timeMinutes && (
-            <p className="mt-1 text-sm text-red-600">{errors.timeMinutes.message}</p>
+            <p className="mt-1 text-sm text-red-600">
+              {errors.timeMinutes.message}
+            </p>
           )}
         </div>
 
@@ -344,11 +350,14 @@ export default function Create() {
             control={control}
             render={({ field }) => (
               <Select onValueChange={field.onChange} value={field.value}>
-                <SelectTrigger className="w-[180px]">
+                <SelectTrigger
+                  className="w-[180px]"
+                  data-test="difficulty-trigger"
+                >
                   <SelectValue placeholder="0" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectGroup>
+                  <SelectGroup data-test="difficulty-options">
                     <SelectItem value="1">1</SelectItem>
                     <SelectItem value="2">2</SelectItem>
                     <SelectItem value="3">3</SelectItem>
@@ -360,7 +369,9 @@ export default function Create() {
             )}
           />
           {errors.difficulty && (
-            <p className="mt-1 text-sm text-red-600">{errors.difficulty.message}</p>
+            <p className="mt-1 text-sm text-red-600">
+              {errors.difficulty.message}
+            </p>
           )}
         </div>
 
@@ -374,11 +385,14 @@ export default function Create() {
             control={control}
             render={({ field }) => (
               <Select onValueChange={field.onChange} value={field.value}>
-                <SelectTrigger className="w-[180px]">
+                <SelectTrigger
+                  className="w-[180px]"
+                  data-test="healthiness-trigger"
+                >
                   <SelectValue placeholder="0" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectGroup>
+                  <SelectGroup data-test="healthiness-options">
                     <SelectItem value="1">1</SelectItem>
                     <SelectItem value="2">2</SelectItem>
                     <SelectItem value="3">3</SelectItem>
@@ -390,7 +404,9 @@ export default function Create() {
             )}
           />
           {errors.healthiness && (
-            <p className="mt-1 text-sm text-red-600">{errors.healthiness.message}</p>
+            <p className="mt-1 text-sm text-red-600">
+              {errors.healthiness.message}
+            </p>
           )}
         </div>
       </div>
@@ -411,10 +427,13 @@ export default function Create() {
               id="ingredient-name"
               placeholder="Mel"
               className="w-48"
+              data-test="ingredient-name"
               {...register("ingredientName")}
             />
             {errors.ingredientName && (
-              <p className="mt-1 text-sm text-red-600">{errors.ingredientName.message}</p>
+              <p className="mt-1 text-sm text-red-600">
+                {errors.ingredientName.message}
+              </p>
             )}
           </div>
           <div>
@@ -426,10 +445,13 @@ export default function Create() {
               type="number"
               placeholder="2"
               className="w-24"
+              data-test="ingredient-amount"
               {...register("amount")}
             />
             {errors.amount && (
-              <p className="mt-1 text-sm text-red-600">{errors.amount.message}</p>
+              <p className="mt-1 text-sm text-red-600">
+                {errors.amount.message}
+              </p>
             )}
           </div>
           <div>
@@ -440,6 +462,7 @@ export default function Create() {
               id="ingredient-unit"
               placeholder="dl"
               className="w-24"
+              data-test="ingredient-unit"
               {...register("unit")}
             />
             {errors.unit && (
@@ -448,7 +471,11 @@ export default function Create() {
           </div>
         </div>
         <div className="flex gap-2">
-          <Button type="button" onClick={addIngredient}>
+          <Button
+            type="button"
+            onClick={addIngredient}
+            data-test="ingredient-submit"
+          >
             Legg til ingrediens
           </Button>
           {ingredients.length > 0 && (
@@ -506,6 +533,7 @@ export default function Create() {
               id="preparation"
               placeholder="Beskriv hvordan oppskriften lages..."
               className="border-input bg-background min-h-[200px] w-180 rounded-md border px-3 py-2 text-sm"
+              data-test="preparation"
               {...register("steps")}
             />
           </div>

@@ -53,6 +53,7 @@ export function RatingSelector({ recipeId, givenRating }: RatingSelectorProps) {
               onMouseLeave={() => setHovered(null)}
               onClick={() => onClick(value)}
               className="transition-transform hover:scale-110"
+              data-test="rate"
             >
               <StarIcon
                 className={cn(

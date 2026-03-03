@@ -1,13 +1,19 @@
 import { QueryCtx } from "../_generated/server";
+import { authComponent } from "../auth";
 
 export async function getCurrentUser(ctx: QueryCtx) {
-  const identity = await ctx.auth.getUserIdentity();
-  return (
-    identity && {
-      id: identity.subject,
-      email: identity.email,
-      name: identity.name,
-    }
-  );
-}
+  const authUser = await authComponent.safeGetAuthUser(ctx);
+  if (!authUser) {
+    return;
+  }
 
+  const user = await ctx.db
+    .query("user")
+    .withIndex("by_authId", (q) => q.eq("authId", authUser._id))
+    .unique();
+  if (!user) {
+    return;
+  }
+
+  return user;
+}
