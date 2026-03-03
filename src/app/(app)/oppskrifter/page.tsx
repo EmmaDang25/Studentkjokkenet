@@ -92,7 +92,10 @@ export default function CardImage() {
                       </ul>
                     </CardDescription>
                     <Button asChild>
-                      <Link href={`/oppskrifter/${recipe.id}`}>
+                      <Link
+                        href={`/oppskrifter/${recipe.id}`}
+                        data-test="detail-link"
+                      >
                         Trykk for å se mer
                       </Link>
                     </Button>

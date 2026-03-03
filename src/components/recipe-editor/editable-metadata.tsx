@@ -43,6 +43,7 @@ export function EditableMetadata({ isEditing }: EditableMetadataProps) {
                   <Slider
                     id={field.name}
                     min={1}
+                    step={1}
                     max={5}
                     value={[field.value]}
                     onValueChange={(v) => field.onChange(v[0])}
@@ -68,6 +69,7 @@ export function EditableMetadata({ isEditing }: EditableMetadataProps) {
                     id={field.name}
                     min={1}
                     max={5}
+                    step={1}
                     value={[field.value]}
                     onValueChange={(v) => field.onChange(v[0])}
                     className="w-16"
