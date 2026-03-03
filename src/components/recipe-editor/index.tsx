@@ -18,6 +18,7 @@ import { EditableIngredients } from "./editable-ingredients";
 import { Id } from "@/convex/_generated/dataModel";
 import { EditablePreparation } from "./editable-preparation";
 import { Separator } from "../ui/separator";
+import { FavoriteButton } from "../favorite-button";
 
 type UpdateRecipePatch = FunctionArgs<typeof api.recipes.updateRecipe>["patch"];
 
@@ -62,7 +63,9 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
 
   const updateRecipe = useMutation(api.recipes.updateRecipe);
   const generateUploadUrl = useMutation(api.recipes.generateUploadUrl);
+  const toggleFavorite = useMutation(api.favorites.toggleFavorite);
   const user = useQuery(api.users.getCurrentUser);
+  const isFavorite = useQuery(api.favorites.isFavorite, { recipeId: recipe.id });
 
   const onCancel = () => {
     form.reset();
@@ -135,16 +138,29 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
   const isAuthor = user?._id === recipe.author.id;
 
   return (
+
     <FormProvider {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-16">
-        <div className="mx-auto max-w-4xl">
+        <div className="mx-auto max-w-4xl space-y-4">
+          <Button type="button" onClick={() => window.history.back()}>
+            Tilbake
+          </Button>
+          
           <EditableImage isEditing={isEditing} />
         </div>
 
         <div className="border-border mx-auto max-w-4xl space-y-8 rounded-2xl border p-6 shadow-md">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <EditableTitle isEditing={isEditing} />
+              <div className="flex items-center gap-3">
+                <EditableTitle isEditing={isEditing} />
+                {!isEditing && (
+                  <FavoriteButton
+                    pressed={isFavorite === true}
+                    onPressedChange={() => void toggleFavorite({ recipeId: recipe.id })}
+                  />
+                )}
+              </div>
               {!isEditing && isAuthor && (
                 <Button
                   variant="secondary"

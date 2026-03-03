@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Toggle } from "@/components/ui/toggle";
-import { HeartIcon} from "lucide-react";
+import { FavoriteButton } from "@/components/favorite-button";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 
 import {
   Card,
@@ -15,6 +16,7 @@ import {
 } from "@/components/ui/card";
 import { api } from "@/convex/_generated/api";
 import { useMutation, useQuery } from "convex/react";
+import { useState } from "react";
 import {
   SidebarHeader,
   SidebarProvider,
@@ -27,7 +29,11 @@ export default function CardImage() {
   const recipes = useQuery(api.recipes.listRecipes);
   const favorites = useQuery(api.favorites.listFavorites, {});
   const toggleFavorite = useMutation(api.favorites.toggleFavorite);
+  const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
   const favoriteRecipeIds = new Set((favorites ?? []).map((favorite) => favorite.recipeId));
+  const filteredRecipes = showFavoritesOnly
+    ? (recipes ?? []).filter((recipe) => favoriteRecipeIds.has(recipe.id))
+    : recipes ?? [];
 
   if (recipes == undefined) {
     return null;
@@ -69,17 +75,27 @@ export default function CardImage() {
               className="mx-auto w-full max-w-xs"
             />
           </div>
+
+          
+        <div className="ml-3 flex items-center space-x-2">
+          <Switch id="favorites-only"
+            checked={showFavoritesOnly}
+            onCheckedChange={setShowFavoritesOnly}
+          />
+          <Label htmlFor="favorites-only">Mine favoritter</Label>
+        </div>
+  
+
         </Sidebar>
 
-        <div>
+        <div className="mx-auto w-full max-w-7xl px-4">
           <SidebarTrigger />
           <div>
             <h1 className="pb-10 text-center font-bold">
-              {" "}
-              Nyeste oppskrifter{" "}
+              {showFavoritesOnly ? "Mine favoritter" : "Nyeste oppskrifter"}
             </h1>
             <div className="flex flex-wrap justify-center gap-8">
-              {recipes.map((recipe) => (
+              {filteredRecipes.map((recipe) => (
                 <Card key={recipe.id} className="relative max-w-md min-w-md">
                   <img
                     src={recipe.imageUrl || "https://avatar.vercel.sh/shadcn1"}
@@ -92,16 +108,10 @@ export default function CardImage() {
                     </CardAction>
                     <CardTitle>{recipe.title}</CardTitle>
                   <div className="absolute right-2 z-30 flex">
-                    <Toggle
-                      aria-label="Toggle Favorite"
-                      size="sm"
-                      variant="outline"
-                      className="data-[state=on]:border-red-300 data-[state=on]:bg-red-100"
+                    <FavoriteButton
                       pressed={favoriteRecipeIds.has(recipe.id)}
                       onPressedChange={() => void toggleFavorite({ recipeId: recipe.id })}
-                    >
-                      <HeartIcon className="size-7 transition-colors group-data-[state=off]/toggle:text-red-500 group-data-[state=on]/toggle:text-red-500 group-data-[state=on]/toggle:fill-red-500" />
-                    </Toggle>
+                    />
                   </div>
                     <CardDescription>
                       <ul>
