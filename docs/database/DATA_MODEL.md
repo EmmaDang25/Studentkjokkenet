@@ -32,12 +32,23 @@ erDiagram
 
     }
 
+    MENU {
+        list monday
+        list tuesday
+        list wednesday
+        list thursday
+        list friday
+        list saturday
+        list sunday
+    }
+
     USER ||--o{ RECIPE : creates
     RECIPE ||--o{ INGREDIENT : contains
     USER ||--o{RATING : gives
     RATING }o--||RECIPE : regarding
     USER ||--o{FAVORITES: has
     FAVORITES || --o{RECIPE : regarding
+    USER ||--|| MENU : has
 
 
 ```

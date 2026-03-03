@@ -12,6 +12,7 @@ import type * as auth from "../auth.js";
 import type * as comments from "../comments.js";
 import type * as favorites from "../favorites.js";
 import type * as http from "../http.js";
+import type * as menus from "../menus.js";
 import type * as model_comments from "../model/comments.js";
 import type * as model_favorites from "../model/favorites.js";
 import type * as model_ingredients from "../model/ingredients.js";
@@ -35,6 +36,7 @@ declare const fullApi: ApiFromModules<{
   comments: typeof comments;
   favorites: typeof favorites;
   http: typeof http;
+  menus: typeof menus;
   "model/comments": typeof model_comments;
   "model/favorites": typeof model_favorites;
   "model/ingredients": typeof model_ingredients;
