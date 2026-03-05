@@ -13,7 +13,7 @@ export async function toggleFavorite(
     )
     .first();
   if (existingFavorite) {
-    await ctx.db.delete("favorites", existingFavorite._id);
+    await ctx.db.delete(existingFavorite._id);
   } else {
     await ctx.db.insert("favorites", {
       recipeId,
