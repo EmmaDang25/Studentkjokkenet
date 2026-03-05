@@ -1,9 +1,9 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { Slider as SliderPrimitive } from "radix-ui"
+import * as React from "react";
+import { Slider as SliderPrimitive } from "radix-ui";
 
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils";
 
 function Slider({
   className,
@@ -23,9 +23,9 @@ function Slider({
       Array.isArray(value)
         ? value
         : Array.isArray(defaultValue)
-        ? defaultValue
-        : [min, max],
-    [value, min, max]
+          ? defaultValue
+          : [min, max],
+    [value, min, max],
   );
 
   const ticks = React.useMemo(() => {
@@ -42,14 +42,14 @@ function Slider({
       max={max}
       step={step}
       className={cn(
-        "data-vertical:min-h-40 relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:w-auto data-vertical:flex-col",
-        className
+        "relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col",
+        className,
       )}
       {...props}
     >
       <SliderPrimitive.Track
         data-slot="slider-track"
-        className="bg-muted rounded-4xl data-horizontal:h-3 data-vertical:w-3 relative grow overflow-hidden data-horizontal:w-full data-vertical:h-full"
+        className="bg-muted relative grow overflow-hidden rounded-4xl data-horizontal:h-3 data-horizontal:w-full data-vertical:h-full data-vertical:w-3"
       >
         <SliderPrimitive.Range
           data-slot="slider-range"
@@ -63,7 +63,6 @@ function Slider({
               left: `${((tick - min) / (max - min)) * 100}%`,
               transform: "translateX(-50%)",
             }}
-            className="h-2 w-2 bg-gray-400 rounded-full"
           />
         ))}
       </SliderPrimitive.Track>
@@ -71,16 +70,19 @@ function Slider({
         <SliderPrimitive.Thumb
           data-slot="slider-thumb"
           key={index}
-          className="border-primary ring-ring/50 size-4 rounded-4xl border bg-white shadow-sm transition-colors hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden block shrink-0 select-none disabled:pointer-events-none disabled:opacity-50"
+          className="border-primary ring-ring/50 block size-4 shrink-0 rounded-4xl border bg-white shadow-sm transition-colors select-none hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
         />
       ))}
-      <div className="flex justify-between mt-2 text-sm text-gray-500">
+      <div className="mt-2 flex justify-between text-sm text-gray-500">
         {ticks.map((tick) => (
-          <span key={tick} style={{
-            position: "absolute",
-            left: `${((tick - min) / (max - min)) * 100}%`,
-            transform: "translateX(-50%)",
-          }}>
+          <span
+            key={tick}
+            style={{
+              position: "absolute",
+              left: `${((tick - min) / (max - min)) * 100}%`,
+              transform: "translateX(-50%)",
+            }}
+          >
             {tick}
           </span>
         ))}
@@ -89,4 +91,4 @@ function Slider({
   );
 }
 
-export { Slider }
+export { Slider };

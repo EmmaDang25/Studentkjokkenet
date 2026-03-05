@@ -1,8 +1,7 @@
 import { Id } from "../_generated/dataModel";
 import { MutationCtx, QueryCtx } from "../_generated/server";
-import { authComponent } from "../auth";
 import { listComments } from "./comments";
-import { isFavorite, isFavorite } from "./favorites";
+import { listFavorites, isFavorite } from "./favorites";
 import { listIngredients } from "./ingredients";
 import { getGivenRating, recipeAverageRating } from "./ratings";
 
@@ -29,22 +28,94 @@ export async function createRecipe(
   });
   return recipeId;
 }
-export async function listRecipes(ctx: QueryCtx, userId: Id<"user">) {
-  const recipes = await ctx.db.query("recipe").order("desc").collect();
+
+type Filters = {
+  difficultyLevel: {
+    min: number;
+    max: number;
+  };
+  healthiness: {
+    min: number;
+    max: number;
+  };
+  price: {
+    min: number;
+    max: number;
+  };
+};
+
+export async function listRecipes(
+  ctx: QueryCtx,
+  filters: Filters,
+  onlyFavorites: boolean,
+  userId: Id<"user">,
+) {
+  const recipes = onlyFavorites
+    ? await getFilteredFavorites(ctx, filters, userId)
+    : await getFilteredRecipes(ctx, filters);
+
   return await Promise.all(
     recipes.map(async (recipe) => ({
       id: recipe._id,
       title: recipe.title,
       healthiness: recipe.healthiness,
       difficultyLevel: recipe.difficultyLevel,
+      price: recipe.price,
       timeMinutes: recipe.timeMinutes,
-      author: (await authComponent.getAnyUserById(ctx, recipe.authorId))?.name,
+      author: (await ctx.db.get("user", recipe.authorId))?.name,
       isFavorite: await isFavorite(ctx, recipe._id, userId),
       imageUrl:
         (recipe.imageId && (await ctx.storage.getUrl(recipe.imageId))) || null,
       averageRating: await recipeAverageRating(ctx, recipe._id),
     })),
   );
+}
+
+async function getFilteredFavorites(
+  ctx: QueryCtx,
+  { difficultyLevel, healthiness, price }: Filters,
+  userId: Id<"user">,
+) {
+  const favorites = await listFavorites(ctx, userId);
+  const recipes = await Promise.all(
+    favorites.map(
+      async ({ recipeId }) => (await ctx.db.get("recipe", recipeId))!,
+    ),
+  );
+  return recipes.filter((recipe) => {
+    if (
+      recipe.difficultyLevel < difficultyLevel.min ||
+      recipe.difficultyLevel > difficultyLevel.max
+    ) {
+      return false;
+    }
+    if (
+      recipe.healthiness < healthiness.min ||
+      recipe.healthiness > healthiness.max
+    ) {
+      return false;
+    }
+    if (recipe.price < price.min || recipe.price > price.max) {
+      return false;
+    }
+    return true;
+  });
+}
+
+async function getFilteredRecipes(
+  ctx: QueryCtx,
+  { difficultyLevel, healthiness, price }: Filters,
+) {
+  return await ctx.db
+    .query("recipe")
+    .withIndex("by_price", (q) =>
+      q.gte("price", price.min).lte("price", price.max),
+    )
+    .filter((q) => q.gte(q.field("healthiness"), healthiness.min))
+    .filter((q) => q.lte(q.field("healthiness"), healthiness.max))
+    .filter((q) => q.gte(q.field("difficultyLevel"), difficultyLevel.min))
+    .filter((q) => q.lte(q.field("difficultyLevel"), difficultyLevel.max))
+    .collect();
 }
 
 export async function getRecipe(

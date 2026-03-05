@@ -119,7 +119,7 @@ export const list = query({
           await Promise.all(
             ids
               .map(async (id) => {
-                const recipe = await getRecipe(ctx, id);
+                const recipe = await getRecipe(ctx, id, user._id);
                 if (!recipe) return;
                 return {
                   id: recipe.id,
