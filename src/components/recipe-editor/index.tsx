@@ -4,7 +4,13 @@ import { api } from "@/convex/_generated/api";
 import { RecipeSchema, recipeSchema } from "@/lib/validation/recipe";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FunctionArgs, FunctionReturnType } from "convex/server";
-import { useEffect, useEffectEvent, useState } from "react";
+import {
+  startTransition,
+  useEffect,
+  useEffectEvent,
+  useOptimistic,
+  useState,
+} from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { EditableImage } from "./editable-image";
 import { Button } from "../ui/button";
@@ -18,6 +24,7 @@ import { EditableIngredients } from "./editable-ingredients";
 import { Id } from "@/convex/_generated/dataModel";
 import { EditablePreparation } from "./editable-preparation";
 import { Separator } from "../ui/separator";
+import { FavoriteButton } from "../favorite-button";
 
 type UpdateRecipePatch = FunctionArgs<typeof api.recipes.updateRecipe>["patch"];
 
@@ -62,7 +69,18 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
 
   const updateRecipe = useMutation(api.recipes.updateRecipe);
   const generateUploadUrl = useMutation(api.recipes.generateUploadUrl);
+  const toggleFavorite = useMutation(api.favorites.toggleFavorite);
   const user = useQuery(api.users.getCurrentUser);
+  const [optimisticIsFavorite, setOptimisticIsFavorite] = useOptimistic(
+    recipe.isFavorite,
+  );
+
+  const handleFavoriteChange = async (nextPressed: boolean) => {
+    startTransition(async () => {
+      setOptimisticIsFavorite(nextPressed);
+      await toggleFavorite({ recipeId: recipe.id });
+    });
+  };
 
   const onCancel = () => {
     form.reset();
@@ -137,14 +155,28 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
   return (
     <FormProvider {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-16">
-        <div className="mx-auto max-w-4xl">
+        <div className="mx-auto max-w-4xl space-y-4">
+          <Button type="button" onClick={() => window.history.back()}>
+            Tilbake
+          </Button>
+
           <EditableImage isEditing={isEditing} />
         </div>
 
         <div className="border-border mx-auto max-w-4xl space-y-8 rounded-2xl border p-6 shadow-md">
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <EditableTitle isEditing={isEditing} />
+              <div className="flex items-center gap-3">
+                <EditableTitle isEditing={isEditing} />
+                {!isEditing && (
+                  <FavoriteButton
+                    pressed={optimisticIsFavorite}
+                    onPressedChange={(nextPressed) =>
+                      void handleFavoriteChange(nextPressed)
+                    }
+                  />
+                )}
+              </div>
               {!isEditing && isAuthor && (
                 <Button
                   variant="secondary"

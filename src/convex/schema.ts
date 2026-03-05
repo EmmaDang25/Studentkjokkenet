@@ -11,7 +11,9 @@ export default defineSchema({
     preparation: v.string(),
     authorId: v.id("user"),
     imageId: v.optional(v.id("_storage")),
-  }).index("by_title", ["title"]),
+  })
+    .index("by_title", ["title"])
+    .index("by_price", ["price"]),
   ingredient: defineTable({
     name: v.string(),
     amount: v.number(),
