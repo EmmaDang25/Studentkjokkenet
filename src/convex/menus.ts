@@ -93,6 +93,14 @@ export const clear = mutation({
     await ctx.db.patch("user", user._id, user);
   },
 });
+export type MenuRecipes = {
+      [Key in keyof NonNullable<Doc<"user">["menu"]>]: (Pick<
+        NonNullable<Awaited<ReturnType<typeof getRecipe>>>,
+        "title" | "id" | "imageUrl"
+      > & {
+        ingredients: Pick<Doc<"ingredient">, "name" | "amount" | "unit">[];
+      })[];
+    };
 
 export const list = query({
   args: {},
@@ -104,14 +112,7 @@ export const list = query({
     if (!user.menu) {
       return;
     }
-    type MenuRecipes = {
-      [Key in keyof NonNullable<Doc<"user">["menu"]>]: (Pick<
-        NonNullable<Awaited<ReturnType<typeof getRecipe>>>,
-        "title" | "id" | "imageUrl"
-      > & {
-        ingredients: Pick<Doc<"ingredient">, "name" | "amount" | "unit">[];
-      })[];
-    };
+    
     const recipes: MenuRecipes = Object.fromEntries(
       await Promise.all(
         Object.entries(user.menu).map(async ([day, ids]) => [

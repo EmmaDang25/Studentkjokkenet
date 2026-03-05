@@ -10,12 +10,17 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
+import { MenuRecipes } from "@/convex/menus";
 
 export function WeekdayHeader({ weekday }: { weekday: string }) {
   return <h2 className="mt-10 mb-5 font-bold">{weekday}</h2>;
 }
 
+
+
 export default function Home() {
+  
+  const deleteRecipe = useMutation(api.menus.deleteRecipe);
   
   const recipes = [
     {
@@ -75,7 +80,7 @@ export default function Home() {
                     </div>
                     <div className="rounded bg-white p-4 shadow">
                       {" "}
-                      <Button>- Fjern fra meny</Button>{" "}
+                      <Button onClick={() => deleteRecipe({day: day as keyof MenuRecipes, index:0})}>- Fjern fra meny</Button>{" "}
                     </div>
                   </div>
                 </AccordionContent>
