@@ -60,9 +60,29 @@ export const generateUploadUrl = mutation({
 });
 
 export const listRecipes = query({
-  args: {},
-  handler: async (ctx) => {
-    return await Recipes.listRecipes(ctx);
+  args: {
+    filters: v.object({
+      difficultyLevel: v.object({
+        min: v.number(),
+        max: v.number(),
+      }),
+      healthiness: v.object({
+        min: v.number(),
+        max: v.number(),
+      }),
+      price: v.object({
+        min: v.number(),
+        max: v.number(),
+      }),
+    }),
+    onlyFavorites: v.boolean(),
+  },
+  handler: async (ctx, { filters, onlyFavorites }) => {
+    const user = await getCurrentUser(ctx);
+    if (!user) {
+      return;
+    }
+    return await Recipes.listRecipes(ctx, filters, onlyFavorites, user._id);
   },
 });
 
