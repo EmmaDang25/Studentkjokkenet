@@ -10,10 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Field, FieldGroup } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { addRecipe } from "@/convex/menus";
+import { FieldGroup } from "@/components/ui/field";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
 import { useMutation, useQuery } from "convex/react";
@@ -21,11 +18,43 @@ import { useMutation, useQuery } from "convex/react";
 export function DialogDemo({
   open,
   onOpenChange,
+  id,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
+  id: Id<"recipe">;
 }) {
   const addRecipe = useMutation(api.menus.addRecipe);
+  const days = [
+    {
+      day: "monday",
+      dayNO: "mandag",
+    },
+    {
+      day: "tuesday",
+      dayNO: "tirsdag",
+    },
+    {
+      day: "wednesday",
+      dayNO: "onsdag",
+    },
+    {
+      day: "thursday",
+      dayNO: "torsdag",
+    },
+    {
+      day: "friday",
+      dayNO: "fredag",
+    },
+    {
+      day: "saturday",
+      dayNO: "lørdag",
+    },
+    {
+      day: "sunday",
+      dayNO: "søndag",
+    },
+  ] as const;
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <form>
@@ -37,22 +66,19 @@ export function DialogDemo({
             </DialogDescription>
           </DialogHeader>
           <FieldGroup>
-            <Button
-              onClick={() =>
-                addRecipe({
-                  day: "monday",
-                  recipeId: "jd75b7ef6avz8kayp5g7586xw5826zgh" as Id<"recipe">,
-                })
-              }
-            >
-              mandag
-            </Button>
-            <Button type="submit">tirsdag</Button>
-            <Button type="submit">onsdag</Button>
-            <Button type="submit">torsdag</Button>
-            <Button type="submit">fredag</Button>
-            <Button type="submit">lørdag</Button>
-            <Button type="submit">søndag</Button>
+            {days.map(({ day, dayNO }) => (
+              <Button
+                key={day}
+                onClick={() =>
+                  addRecipe({
+                    day,
+                    recipeId: id,
+                  })
+                }
+              >
+                {dayNO}
+              </Button>
+            ))}
           </FieldGroup>
           <DialogFooter>
             <DialogClose asChild>

@@ -163,6 +163,7 @@ function RecipeCard({
 }: RecipeCardProps) {
   const toggleFavorite = useMutation(api.favorites.toggleFavorite);
   const [optimisticFavorite, setOptimisticFavorite] = useOptimistic(isFavorite);
+  const [open, setOpen] = useState(false);
 
   const onFavorite = async (newState: boolean) => {
     startTransition(async () => {
@@ -218,6 +219,8 @@ function RecipeCard({
             Trykk for å se mer
           </Link>
         </Button>
+        <Button onClick={() => setOpen(true)}>Legg til i ukesmeny</Button>
+        <DialogDemo open={open} onOpenChange={setOpen} id={id} />
       </CardHeader>
     </Card>
   );
