@@ -15,8 +15,9 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { api } from "@/convex/_generated/api";
+import { Id } from "@/convex/_generated/dataModel";
 import { useMutation, useQuery } from "convex/react";
-import { useState } from "react";
+import { startTransition, useOptimistic, useState } from "react";
 import {
   SidebarHeader,
   SidebarProvider,
@@ -30,10 +31,34 @@ export default function CardImage() {
   const favorites = useQuery(api.favorites.listFavorites, {});
   const toggleFavorite = useMutation(api.favorites.toggleFavorite);
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
-  const favoriteRecipeIds = new Set((favorites ?? []).map((favorite) => favorite.recipeId));
+  const favoriteRecipeIds = (favorites ?? []).map((favorite) => favorite.recipeId);
+  const [optimisticFavoriteRecipeIds, setOptimisticFavoriteRecipeIds] =
+    useOptimistic(favoriteRecipeIds);
+  const favoriteRecipeIdSet = new Set(optimisticFavoriteRecipeIds);
   const filteredRecipes = showFavoritesOnly
-    ? (recipes ?? []).filter((recipe) => favoriteRecipeIds.has(recipe.id))
+    ? (recipes ?? []).filter((recipe) => favoriteRecipeIdSet.has(recipe.id))
     : recipes ?? [];
+
+  const handleFavoriteChange = async (
+    recipeId: Id<"recipe">,
+    nextPressed: boolean,
+  ) => {
+    startTransition(async () => {
+      setOptimisticFavoriteRecipeIds((prev) =>
+        nextPressed
+          ? prev.includes(recipeId)
+            ? prev
+            : [recipeId, ...prev]
+          : prev.filter((id) => id !== recipeId),
+      );
+
+      try {
+        await toggleFavorite({ recipeId });
+      } catch {
+        setOptimisticFavoriteRecipeIds(favoriteRecipeIds);
+      }
+    });
+  };
 
   if (recipes == undefined) {
     return null;
@@ -77,7 +102,7 @@ export default function CardImage() {
           </div>
 
           
-        <div className="ml-3 flex items-center space-x-2">
+        <div className="ml-10 mt-4 flex items-center space-x-2">
           <Switch id="favorites-only"
             checked={showFavoritesOnly}
             onCheckedChange={setShowFavoritesOnly}
@@ -109,8 +134,10 @@ export default function CardImage() {
                     <CardTitle>{recipe.title}</CardTitle>
                   <div className="absolute right-2 z-30 flex">
                     <FavoriteButton
-                      pressed={favoriteRecipeIds.has(recipe.id)}
-                      onPressedChange={() => void toggleFavorite({ recipeId: recipe.id })}
+                      pressed={favoriteRecipeIdSet.has(recipe.id)}
+                      onPressedChange={(nextPressed) =>
+                        void handleFavoriteChange(recipe.id, nextPressed)
+                      }
                     />
                   </div>
                     <CardDescription>

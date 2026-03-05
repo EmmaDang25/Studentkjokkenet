@@ -4,7 +4,13 @@ import { api } from "@/convex/_generated/api";
 import { RecipeSchema, recipeSchema } from "@/lib/validation/recipe";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FunctionArgs, FunctionReturnType } from "convex/server";
-import { useEffect, useEffectEvent, useState } from "react";
+import {
+  startTransition,
+  useEffect,
+  useEffectEvent,
+  useOptimistic,
+  useState,
+} from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { EditableImage } from "./editable-image";
 import { Button } from "../ui/button";
@@ -66,6 +72,20 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
   const toggleFavorite = useMutation(api.favorites.toggleFavorite);
   const user = useQuery(api.users.getCurrentUser);
   const isFavorite = useQuery(api.favorites.isFavorite, { recipeId: recipe.id });
+  const [optimisticIsFavorite, setOptimisticIsFavorite] = useOptimistic(
+    isFavorite === true,
+  );
+
+  const handleFavoriteChange = async (nextPressed: boolean) => {
+    startTransition(async () => {
+      setOptimisticIsFavorite(nextPressed);
+      try {
+        await toggleFavorite({ recipeId: recipe.id });
+      } catch {
+        setOptimisticIsFavorite(isFavorite === true);
+      }
+    });
+  };
 
   const onCancel = () => {
     form.reset();
@@ -156,8 +176,10 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
                 <EditableTitle isEditing={isEditing} />
                 {!isEditing && (
                   <FavoriteButton
-                    pressed={isFavorite === true}
-                    onPressedChange={() => void toggleFavorite({ recipeId: recipe.id })}
+                    pressed={optimisticIsFavorite}
+                    onPressedChange={(nextPressed) =>
+                      void handleFavoriteChange(nextPressed)
+                    }
                   />
                 )}
               </div>
