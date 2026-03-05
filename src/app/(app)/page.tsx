@@ -65,8 +65,8 @@ export default function Home() {
                     <div className="rounded bg-white p-4 shadow">
                       <h4 className="font-bold">Ingredienser:</h4>
                       <ul>
-                        {r.ingredients.map((i) => {
-                          return <li key={"ingredients"+i}>{i.name + ": " + i.amount + " " + i.unit}</li>;
+                        {r.ingredients.map((i,index) => {
+                          return <li key={index}>{i.name + ": " + i.amount + " " + i.unit}</li>;
                         })}
                       </ul>
                     </div>
