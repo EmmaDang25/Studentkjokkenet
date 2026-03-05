@@ -1,7 +1,7 @@
 import { Id } from "../_generated/dataModel";
 import { MutationCtx, QueryCtx } from "../_generated/server";
 import { listComments } from "./comments";
-import { listFavorites } from "./favorites";
+import { listFavorites, isFavorite } from "./favorites";
 import { listIngredients } from "./ingredients";
 import { getGivenRating, recipeAverageRating } from "./ratings";
 
@@ -63,6 +63,7 @@ export async function listRecipes(
       price: recipe.price,
       timeMinutes: recipe.timeMinutes,
       author: (await ctx.db.get("user", recipe.authorId))?.name,
+      isFavorite: await isFavorite(ctx, recipe._id, userId),
       imageUrl:
         (recipe.imageId && (await ctx.storage.getUrl(recipe.imageId))) || null,
       averageRating: await recipeAverageRating(ctx, recipe._id),
@@ -117,7 +118,11 @@ async function getFilteredRecipes(
     .collect();
 }
 
-export async function getRecipe(ctx: QueryCtx, id: Id<"recipe">) {
+export async function getRecipe(
+  ctx: QueryCtx,
+  id: Id<"recipe">,
+  userId: Id<"user">,
+) {
   const recipe = await ctx.db.get("recipe", id);
 
   if (!recipe) {
@@ -131,6 +136,7 @@ export async function getRecipe(ctx: QueryCtx, id: Id<"recipe">) {
   const averageRating = await recipeAverageRating(ctx, recipe._id);
   const ingredients = await listIngredients(ctx, recipe._id);
   const comments = await listComments(ctx, recipe._id);
+  const favorite = await isFavorite(ctx, recipe._id, userId);
 
   return {
     id: recipe._id,
@@ -147,6 +153,7 @@ export async function getRecipe(ctx: QueryCtx, id: Id<"recipe">) {
     averageRating,
     preparation: recipe.preparation,
     price: recipe.price,
+    isFavorite: favorite,
     ingredients,
     comments,
   };
