@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { DialogDemo } from "@/app/(app)/oppskrifter/dialog";
+import { useState } from "react";
 import {
   Card,
   CardAction,
@@ -22,6 +24,8 @@ import { Slider } from "@/components/ui/slider";
 
 export default function CardImage() {
   const recipes = useQuery(api.recipes.listRecipes);
+  const [open, setOpen] = useState(false);
+
   if (recipes == undefined) {
     return null;
   }
@@ -99,6 +103,10 @@ export default function CardImage() {
                         Trykk for å se mer
                       </Link>
                     </Button>
+                    <Button onClick={() => setOpen(true)}>
+                      Legg til i ukesmeny
+                    </Button>
+                    <DialogDemo open={open} onOpenChange={setOpen} />
                   </CardHeader>
                 </Card>
               ))}
