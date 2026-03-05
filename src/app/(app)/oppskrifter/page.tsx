@@ -15,7 +15,6 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { api } from "@/convex/_generated/api";
-import { Id } from "@/convex/_generated/dataModel";
 import { useMutation, useQuery } from "convex/react";
 import { startTransition, useOptimistic, useState } from "react";
 import {
@@ -25,40 +24,11 @@ import {
 } from "@/components/ui/sidebar";
 import { Sidebar } from "@/components/ui/sidebar";
 import { Slider } from "@/components/ui/slider";
+import { FunctionReturnType } from "convex/server";
 
 export default function CardImage() {
   const recipes = useQuery(api.recipes.listRecipes);
-  const favorites = useQuery(api.favorites.listFavorites, {});
-  const toggleFavorite = useMutation(api.favorites.toggleFavorite);
   const [showFavoritesOnly, setShowFavoritesOnly] = useState(false);
-  const favoriteRecipeIds = (favorites ?? []).map((favorite) => favorite.recipeId);
-  const [optimisticFavoriteRecipeIds, setOptimisticFavoriteRecipeIds] =
-    useOptimistic(favoriteRecipeIds);
-  const favoriteRecipeIdSet = new Set(optimisticFavoriteRecipeIds);
-  const filteredRecipes = showFavoritesOnly
-    ? (recipes ?? []).filter((recipe) => favoriteRecipeIdSet.has(recipe.id))
-    : recipes ?? [];
-
-  const handleFavoriteChange = async (
-    recipeId: Id<"recipe">,
-    nextPressed: boolean,
-  ) => {
-    startTransition(async () => {
-      setOptimisticFavoriteRecipeIds((prev) =>
-        nextPressed
-          ? prev.includes(recipeId)
-            ? prev
-            : [recipeId, ...prev]
-          : prev.filter((id) => id !== recipeId),
-      );
-
-      try {
-        await toggleFavorite({ recipeId });
-      } catch {
-        setOptimisticFavoriteRecipeIds(favoriteRecipeIds);
-      }
-    });
-  };
 
   if (recipes == undefined) {
     return null;
@@ -101,16 +71,14 @@ export default function CardImage() {
             />
           </div>
 
-          
-        <div className="ml-10 mt-4 flex items-center space-x-2">
-          <Switch id="favorites-only"
-            checked={showFavoritesOnly}
-            onCheckedChange={setShowFavoritesOnly}
-          />
-          <Label htmlFor="favorites-only">Mine favoritter</Label>
-        </div>
-  
-
+          <div className="mt-4 ml-10 flex items-center space-x-2">
+            <Switch
+              id="favorites-only"
+              checked={showFavoritesOnly}
+              onCheckedChange={setShowFavoritesOnly}
+            />
+            <Label htmlFor="favorites-only">Mine favoritter</Label>
+          </div>
         </Sidebar>
 
         <div className="mx-auto w-full max-w-7xl px-4">
@@ -120,43 +88,8 @@ export default function CardImage() {
               {showFavoritesOnly ? "Mine favoritter" : "Nyeste oppskrifter"}
             </h1>
             <div className="flex flex-wrap justify-center gap-8">
-              {filteredRecipes.map((recipe) => (
-                <Card key={recipe.id} className="relative max-w-md min-w-md">
-                  <img
-                    src={recipe.imageUrl || "https://avatar.vercel.sh/shadcn1"}
-                    alt="Event cover"
-                    className="relative z-20 aspect-video w-full object-cover"
-                  />
-                  <CardHeader>
-                    <CardAction>
-                      <Badge variant="secondary"> </Badge>
-                    </CardAction>
-                    <CardTitle>{recipe.title}</CardTitle>
-                  <div className="absolute right-2 z-30 flex">
-                    <FavoriteButton
-                      pressed={favoriteRecipeIdSet.has(recipe.id)}
-                      onPressedChange={(nextPressed) =>
-                        void handleFavoriteChange(recipe.id, nextPressed)
-                      }
-                    />
-                  </div>
-                    <CardDescription>
-                      <ul>
-                        <li>sunnhet: {recipe.healthiness}</li>
-                        <li>vanskelighetsgrad: {recipe.difficultyLevel}</li>
-                        <li>tidsbruk: {recipe.timeMinutes} min</li>
-                      </ul>
-                    </CardDescription>
-                    <Button asChild>
-                      <Link
-                        href={`/oppskrifter/${recipe.id}`}
-                        data-test="detail-link"
-                      >
-                        Trykk for å se mer
-                      </Link>
-                    </Button>
-                  </CardHeader>
-                </Card>
+              {recipes.map((recipe) => (
+                <RecipeCard key={recipe.id} {...recipe} />
               ))}
             </div>
           </div>
@@ -166,3 +99,66 @@ export default function CardImage() {
   );
 }
 
+type RecipeCardProps = FunctionReturnType<
+  typeof api.recipes.listRecipes
+>[number];
+
+function RecipeCard({
+  id,
+  title,
+  difficultyLevel,
+  healthiness,
+  timeMinutes,
+  author,
+  imageUrl,
+  averageRating,
+  isFavorite,
+}: RecipeCardProps) {
+  const toggleFavorite = useMutation(api.favorites.toggleFavorite);
+  const [optimisticFavorite, setOptimisticFavorite] = useOptimistic(isFavorite);
+
+  console.log(isFavorite);
+
+  const onFavorite = async (newState: boolean) => {
+    startTransition(async () => {
+      setOptimisticFavorite(newState);
+      await toggleFavorite({
+        recipeId: id,
+      });
+    });
+  };
+
+  return (
+    <Card key={id} className="relative max-w-md min-w-md">
+      <img
+        src={imageUrl || "https://avatar.vercel.sh/shadcn1"}
+        alt="Event cover"
+        className="relative z-20 aspect-video w-full object-cover"
+      />
+      <CardHeader>
+        <CardAction>
+          <Badge variant="secondary"> </Badge>
+        </CardAction>
+        <CardTitle>{title}</CardTitle>
+        <div className="absolute right-2 z-30 flex">
+          <FavoriteButton
+            pressed={optimisticFavorite}
+            onPressedChange={onFavorite}
+          />
+        </div>
+        <CardDescription>
+          <ul>
+            <li>sunnhet: {healthiness}</li>
+            <li>vanskelighetsgrad: {difficultyLevel}</li>
+            <li>tidsbruk: {timeMinutes} min</li>
+          </ul>
+        </CardDescription>
+        <Button asChild>
+          <Link href={`/oppskrifter/${id}`} data-test="detail-link">
+            Trykk for å se mer
+          </Link>
+        </Button>
+      </CardHeader>
+    </Card>
+  );
+}

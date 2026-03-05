@@ -71,19 +71,14 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
   const generateUploadUrl = useMutation(api.recipes.generateUploadUrl);
   const toggleFavorite = useMutation(api.favorites.toggleFavorite);
   const user = useQuery(api.users.getCurrentUser);
-  const isFavorite = useQuery(api.favorites.isFavorite, { recipeId: recipe.id });
   const [optimisticIsFavorite, setOptimisticIsFavorite] = useOptimistic(
-    isFavorite === true,
+    recipe.isFavorite,
   );
 
   const handleFavoriteChange = async (nextPressed: boolean) => {
     startTransition(async () => {
       setOptimisticIsFavorite(nextPressed);
-      try {
-        await toggleFavorite({ recipeId: recipe.id });
-      } catch {
-        setOptimisticIsFavorite(isFavorite === true);
-      }
+      await toggleFavorite({ recipeId: recipe.id });
     });
   };
 
@@ -158,14 +153,13 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
   const isAuthor = user?._id === recipe.author.id;
 
   return (
-
     <FormProvider {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-16">
         <div className="mx-auto max-w-4xl space-y-4">
           <Button type="button" onClick={() => window.history.back()}>
             Tilbake
           </Button>
-          
+
           <EditableImage isEditing={isEditing} />
         </div>
 
