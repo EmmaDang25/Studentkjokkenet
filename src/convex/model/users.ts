@@ -15,5 +15,18 @@ export async function getCurrentUser(ctx: QueryCtx) {
     return;
   }
 
-  return user;
+  return user;   
+  
+}
+
+export async function getUserInformation(ctx: QueryCtx) {
+  const curretUser = await getCurrentUser(ctx);
+  if (!curretUser) {
+    return;
+  }
+
+  return {
+    username: curretUser.name,
+    email: curretUser.email,
+  };
 }

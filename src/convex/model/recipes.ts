@@ -169,4 +169,32 @@ export async function deleteImageIfExists(
   }
 
   await ctx.storage.delete(recipe.imageId);
+
 }
+
+
+export async function listRecipesByAuthor(ctx: QueryCtx, userId: Id<"user">) {
+  const recipes = await ctx.db
+    .query("recipe")
+    .withIndex("by_authorId", (q) => q.eq("authorId", userId))
+    .collect(); 
+
+  return await Promise.all(
+    recipes.map(async (recipe) => ( {
+      id: recipe._id,
+      title: recipe.title,
+      healthiness: recipe.healthiness,
+      difficultyLevel: recipe.difficultyLevel,
+      price: recipe.price,
+      timeMinutes: recipe.timeMinutes,
+      author: (await ctx.db.get("user", recipe.authorId))?.name,
+      isFavorite: await isFavorite(ctx, recipe._id, userId),
+      imageUrl:
+        (recipe.imageId && (await ctx.storage.getUrl(recipe.imageId))) || null,
+      averageRating: await recipeAverageRating(ctx, recipe._id),
+    })),
+  );
+}
+
+
+    

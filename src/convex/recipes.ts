@@ -151,3 +151,18 @@ export const updateRecipe = mutation({
     );
   },
 });
+
+export const listMyRecipes = query ({
+  args: {},
+  handler: async (ctx) => {
+    const user = await getCurrentUser(ctx);
+
+    if(!user) {
+      return []; 
+    }
+
+    return Recipes.listRecipesByAuthor(ctx, user._id); 
+  }
+
+
+})
