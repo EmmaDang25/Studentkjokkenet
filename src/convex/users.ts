@@ -7,3 +7,12 @@ export const getCurrentUser = query({
     return Users.getCurrentUser(ctx);
   },
 });
+
+export const getUserInformation =  query ({
+  args: {},
+  handler: ctx => {
+    return Users.getUserInformation(ctx);
+  }
+})
+
+

@@ -79,6 +79,8 @@ export default function CardImage() {
     onlyFavorites,
   });
 
+ 
+
   return (
     <div className="relative">
       <SidebarProvider>

@@ -14,6 +14,7 @@ export default defineSchema({
   })
     .index("by_title", ["title"])
     .index("by_price", ["price"])
+    .index("by_authorId", ["authorId"])
     .searchIndex("title", {
       searchField: "title",
     }),
