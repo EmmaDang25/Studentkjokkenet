@@ -11,7 +11,7 @@ import { toast } from "sonner";
 import { CoffeeIcon, Loader2Icon } from "lucide-react";
 import { FavoriteButton } from "@/components/favorite-button";
 import { Badge } from "@/components/ui/badge";
-
+import { EditIcon } from "lucide-react";
 import {
   Card,
   CardAction,
@@ -24,7 +24,8 @@ import {
 export default function Profile() {
   const myRecipes = useQuery(api.recipes.listMyRecipes);
   const loadingToastId = useRef<string | number | null>(null);
-  const userInformation = useQuery(api.users.getUserInformation)
+  const userInformation = useQuery(api.users.getUserInformation);
+  const editUserInformation = useMutation(api.users.editUserInformation); 
 
   useEffect(() => {
     if (myRecipes === undefined && loadingToastId.current === null) {
@@ -49,7 +50,6 @@ export default function Profile() {
   return (
     <div className="space-y-6">
       <Button onClick={() => window.history.back()}>Tilbake</Button>
-
     <div className="space-y-1 rounded-md border p-4">
         <h2 className="text-lg font-medium">Brukerinformasjon</h2>
         {userInformation ? (
@@ -60,7 +60,18 @@ export default function Profile() {
         ) : (
           <p>Fant ikke brukerinformasjon.</p>
         )}
+        <Button
+                            variant="secondary"
+                            className="flex items-center gap-2"
+                          >
+                            <EditIcon className="h-4 w-4" />
+                            Rediger
+                          </Button>
       </div>
+
+      
+     
+     
 
       <div className="mt-30 space-y-8">
         <h1 className="text-2xl font-semibold">Mine oppskrifter</h1>
