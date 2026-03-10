@@ -7,7 +7,6 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { MenuRecipes } from "@/convex/menus";
@@ -15,36 +14,12 @@ import { MenuRecipes } from "@/convex/menus";
 export function WeekdayHeader({ weekday }: { weekday: string }) {
   return <h2 className="mt-10 mb-5 font-bold">{weekday}</h2>;
 }
-
+type Weekday = keyof MenuRecipes;
 
 
 export default function Home() {
   
   const deleteRecipe = useMutation(api.menus.deleteRecipe);
-  
-  const recipes = [
-    {
-      id: 1,
-      name: "Spaghetti",
-      image: "BILDET",
-      ingredients: ["Spaghetti", "Vann"],
-    },
-    {
-      id: 2,
-      name: "Lasagne",
-      image: "BILDET",
-      ingredients: ["Lasagneplater", "Melk", "Tomatsaus", "Kjøttdeig"],
-    },
-    {
-      id: 3,
-      name: "Sodd",
-      image: "BILDET",
-      ingredients: ["Sodd", "Gulrøtter", "Potet"],
-    },
-  ];
-
-// const addRecipe = useMutation(api.menus.addRecipe);
-//  addRecipe({day: "monday", recipeId: "jx73djepsaqrh9nn9a2ts31vkd826sg5"});
   
   const menu = useQuery(api.menus.list);
 
@@ -80,7 +55,7 @@ export default function Home() {
                     </div>
                     <div className="rounded bg-white p-4 shadow">
                       {" "}
-                      <Button onClick={() => deleteRecipe({day: day as keyof MenuRecipes, index:0})}>- Fjern fra meny</Button>{" "}
+                      <Button onClick={() => deleteRecipe({day: day as Weekday, index:0})}>- Fjern fra meny</Button>{" "}
                     </div>
                   </div>
                 </AccordionContent>
