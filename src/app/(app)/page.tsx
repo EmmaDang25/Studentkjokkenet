@@ -38,8 +38,8 @@ export default function Home() {
         <div key={day + ""}>
           <WeekdayHeader key={"header-" + day} weekday={day + ""} />
           <Accordion type="single" key={day} collapsible>            
-            {recipes.map((r) => (
-              <AccordionItem key={r.id} value={r.id}>
+            {recipes.map((r, index) => (
+              <AccordionItem key={index} value={r.id}>
                 <AccordionTrigger>{r.title}</AccordionTrigger>
                 <AccordionContent>
                   <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
