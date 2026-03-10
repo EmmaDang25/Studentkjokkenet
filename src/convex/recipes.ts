@@ -76,14 +76,21 @@ export const listRecipes = query({
       }),
     }),
     onlyFavorites: v.boolean(),
+    searchQuery: v.string(),
   },
-  handler: async (ctx, { filters, onlyFavorites }) => {
+  handler: async (ctx, { filters, onlyFavorites, searchQuery }) => {
     const user = await getCurrentUser(ctx);
     if (!user) {
       return;
     }
 
-    return await Recipes.listRecipes(ctx, filters, onlyFavorites, user._id);
+    return await Recipes.listRecipes(
+      ctx,
+      filters,
+      onlyFavorites,
+      searchQuery,
+      user._id,
+    );
   },
 });
 

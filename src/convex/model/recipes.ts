@@ -48,74 +48,74 @@ export async function listRecipes(
   ctx: QueryCtx,
   filters: Filters,
   onlyFavorites: boolean,
+  searchQuery: string,
   userId: Id<"user">,
 ) {
-  const recipes = onlyFavorites
-    ? await getFilteredFavorites(ctx, filters, userId)
-    : await getFilteredRecipes(ctx, filters);
+  const base = ctx.db.query("recipe");
 
-  return await Promise.all(
-    recipes.map(async (recipe) => ({
-      id: recipe._id,
-      title: recipe.title,
-      healthiness: recipe.healthiness,
-      difficultyLevel: recipe.difficultyLevel,
-      price: recipe.price,
-      timeMinutes: recipe.timeMinutes,
-      author: (await ctx.db.get("user", recipe.authorId))?.name,
-      isFavorite: await isFavorite(ctx, recipe._id, userId),
-      imageUrl:
-        (recipe.imageId && (await ctx.storage.getUrl(recipe.imageId))) || null,
-      averageRating: await recipeAverageRating(ctx, recipe._id),
-    })),
-  );
-}
+  // use search index if a query is present, otherwise get all rows
+  // future optimization: add pagination
+  const indexed =
+    searchQuery === ""
+      ? base.order("desc")
+      : base.withSearchIndex("title", (q) => q.search("title", searchQuery));
+  const recipes = await indexed.collect();
 
-async function getFilteredFavorites(
-  ctx: QueryCtx,
-  { difficultyLevel, healthiness, price }: Filters,
-  userId: Id<"user">,
-) {
-  const favorites = await listFavorites(ctx, userId);
-  const recipes = await Promise.all(
-    favorites.map(
-      async ({ recipeId }) => (await ctx.db.get("recipe", recipeId))!,
-    ),
-  );
-  return recipes.filter((recipe) => {
+  // always filter on "price", "healthiness", and "difficultyLevel"
+  const filtered = recipes.filter(({ price, healthiness, difficultyLevel }) => {
+    if (price < filters.price.min || price > filters.price.max) {
+      return false;
+    }
+
     if (
-      recipe.difficultyLevel < difficultyLevel.min ||
-      recipe.difficultyLevel > difficultyLevel.max
+      healthiness < filters.healthiness.min ||
+      healthiness > filters.healthiness.max
     ) {
       return false;
     }
+
     if (
-      recipe.healthiness < healthiness.min ||
-      recipe.healthiness > healthiness.max
+      difficultyLevel < filters.difficultyLevel.min ||
+      difficultyLevel > filters.difficultyLevel.max
     ) {
       return false;
     }
-    if (recipe.price < price.min || recipe.price > price.max) {
-      return false;
-    }
+
     return true;
   });
-}
 
-async function getFilteredRecipes(
-  ctx: QueryCtx,
-  { difficultyLevel, healthiness, price }: Filters,
-) {
-  return await ctx.db
-    .query("recipe")
-    .withIndex("by_price", (q) =>
-      q.gte("price", price.min).lte("price", price.max),
-    )
-    .filter((q) => q.gte(q.field("healthiness"), healthiness.min))
-    .filter((q) => q.lte(q.field("healthiness"), healthiness.max))
-    .filter((q) => q.gte(q.field("difficultyLevel"), difficultyLevel.min))
-    .filter((q) => q.lte(q.field("difficultyLevel"), difficultyLevel.max))
-    .collect();
+  // get extra desired data
+  let mapped = await Promise.all(
+    filtered.map(
+      async ({
+        _id,
+        title,
+        healthiness,
+        difficultyLevel,
+        price,
+        timeMinutes,
+        authorId,
+        imageId,
+      }) => ({
+        id: _id,
+        title,
+        healthiness,
+        difficultyLevel,
+        price,
+        timeMinutes,
+        author: (await ctx.db.get("user", authorId))?.name,
+        isFavorite: await isFavorite(ctx, _id, userId),
+        imageUrl: (imageId && (await ctx.storage.getUrl(imageId))) || null,
+        averageRating: await recipeAverageRating(ctx, _id),
+      }),
+    ),
+  );
+
+  if (onlyFavorites) {
+    mapped = mapped.filter(({ isFavorite }) => isFavorite);
+  }
+
+  return mapped;
 }
 
 export async function getRecipe(
