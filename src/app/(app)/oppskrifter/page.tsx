@@ -17,6 +17,7 @@ import {
 import { api } from "@/convex/_generated/api";
 import { useMutation, useQuery } from "convex/react";
 import { startTransition, useOptimistic } from "react";
+import { useDebounce } from "use-debounce";
 import {
   SidebarHeader,
   SidebarProvider,
@@ -28,11 +29,13 @@ import {
   parseAsArrayOf,
   parseAsBoolean,
   parseAsInteger,
+  parseAsString,
   useQueryState,
 } from "nuqs";
 import { CoffeeIcon, Loader2Icon } from "lucide-react";
 import Image from "next/image";
 import { FunctionReturnType } from "convex/server";
+import { Input } from "@/components/ui/input";
 
 export default function CardImage() {
   const [difficultyLevel, setDifficultyLevel] = useQueryState(
@@ -47,6 +50,11 @@ export default function CardImage() {
     "pris",
     parseAsArrayOf(parseAsInteger).withDefault([0, 500]),
   );
+  const [searchQuery, setSearchQuery] = useQueryState(
+    "søk",
+    parseAsString.withDefault(""),
+  );
+  const [debouncedSearchQuery] = useDebounce(searchQuery, 300);
   const [onlyFavorites, setOnlyFavorites] = useQueryState(
     "favoritter",
     parseAsBoolean.withDefault(false),
@@ -67,6 +75,7 @@ export default function CardImage() {
         max: price[1],
       },
     },
+    searchQuery: debouncedSearchQuery,
     onlyFavorites,
   });
 
@@ -125,10 +134,15 @@ export default function CardImage() {
 
           <div className="flex-1">
             <SidebarTrigger />
-            <div>
-              <h1 className="pb-10 text-center text-lg font-bold">
+            <div className="mx-auto max-w-6xl space-y-6">
+              <h1 className="text-center text-lg font-bold">
                 Nyeste oppskrifter
               </h1>
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Søk"
+              />
               <div className="flex flex-wrap justify-center gap-8">
                 {recipes ? (
                   recipes.map((recipe) => (
