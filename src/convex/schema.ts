@@ -13,7 +13,10 @@ export default defineSchema({
     imageId: v.optional(v.id("_storage")),
   })
     .index("by_title", ["title"])
-    .index("by_price", ["price"]),
+    .index("by_price", ["price"])
+    .searchIndex("title", {
+      searchField: "title",
+    }),
   ingredient: defineTable({
     name: v.string(),
     amount: v.number(),

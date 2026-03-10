@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/card";
 import { api } from "@/convex/_generated/api";
 import { useMutation, useQuery } from "convex/react";
-import { startTransition, useOptimistic } from "react";
+import { startTransition, useOptimistic, useState } from "react";
 import {
   SidebarHeader,
   SidebarProvider,
@@ -67,6 +67,7 @@ export default function CardImage() {
         max: price[1],
       },
     },
+    searchQuery: "",
     onlyFavorites,
   });
 
