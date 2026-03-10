@@ -12,10 +12,14 @@ import { api } from "@/convex/_generated/api";
 import { MenuRecipes } from "@/convex/menus";
 
 export function WeekdayHeader({ weekday }: { weekday: string }) {
-  return <h2 className="mt-10 mb-5 font-bold">{weekday}</h2>;
+  const capitalized = weekday.charAt(0).toUpperCase() + weekday.slice(1);
+  return <h2 className="mt-10 mb-5 font-bold">{capitalized}</h2>;
 }
 type Weekday = keyof MenuRecipes;
 
+const WEEKDAY_ORDER: Weekday[] = [
+  "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+];
 
 export default function Home() {
   
@@ -25,9 +29,12 @@ export default function Home() {
 
   if(!menu) return <div>Loading ...</div>;
 
+  const menuEntries = Object.entries(menu);
+  const sortedEntries = menuEntries.sort(([a], [b]) => WEEKDAY_ORDER.indexOf(a as Weekday) - WEEKDAY_ORDER.indexOf(b as Weekday));
+
   return (
     <div>
-      {Object.entries(menu).map(([day, recipes]) => (
+      {sortedEntries.map(([day, recipes]) => (
         <div key={day + ""}>
           <WeekdayHeader key={"header-" + day} weekday={day + ""} />
           <Accordion type="single" key={day} collapsible>            
