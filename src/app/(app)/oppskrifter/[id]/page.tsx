@@ -8,6 +8,7 @@ import { Id } from "@/convex/_generated/dataModel";
 import { useQuery } from "convex/react";
 import { useRouter } from "next/navigation";
 import { use } from "react";
+import { redirect } from "next/navigation";
 
 type RecipePageProps = {
   params: Promise<{
@@ -30,8 +31,7 @@ export default function RecipePage({ params }: RecipePageProps) {
 
   // Invalid id
   if (recipe === null) {
-    router.push("/oppskrifter");
-    return null;
+    redirect("/oppskrifter");
   }
 
   return (
