@@ -27,7 +27,6 @@ export default function Home() {
 
   return (
     <div>
-
       {Object.entries(menu).map(([day, recipes]) => (
         <div key={day + ""}>
           <WeekdayHeader key={"header-" + day} weekday={day + ""} />
@@ -36,15 +35,7 @@ export default function Home() {
               <AccordionItem key={r.id} value={r.id}>
                 <AccordionTrigger>{r.title}</AccordionTrigger>
                 <AccordionContent>
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3">
-                    <div className="rounded bg-white p-4 shadow">
-                      <h4 className="font-bold">Ingredienser:</h4>
-                      <ul>
-                        {r.ingredients.map((i,index) => {
-                          return <li key={index}>{i.name + ": " + i.amount + " " + i.unit}</li>;
-                        })}
-                      </ul>
-                    </div>
+                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     <div className="rounded bg-white p-4 shadow">
                       {" "}
                       <img
@@ -53,16 +44,20 @@ export default function Home() {
                         className="relative z-20 aspect-video w-full object-cover"
                       />{" "}
                     </div>
-                    <div className="rounded bg-white p-4 shadow">
-                      {" "}
-                      <Button onClick={() => deleteRecipe({day: day as Weekday, index:0})}>- Fjern fra meny</Button>{" "}
+                    <div className="flex flex-col rounded bg-white p-4 shadow">
+                      <h4 className="font-bold">Ingredienser:</h4>
+                      <ul>
+                        {r.ingredients.map((i,index) => {
+                          return <li key={index}>{i.name + ": " + i.amount + " " + i.unit}</li>;
+                        })}
+                      </ul>
+                      <Button className="mt-auto self-end" onClick={() => deleteRecipe({day: day as Weekday, index:0})}>Fjern fra meny</Button>
                     </div>
                   </div>
                 </AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>
-          <Button>+</Button>
         </div>
       ))}
     </div>
