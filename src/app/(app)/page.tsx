@@ -13,7 +13,7 @@ import { MenuRecipes } from "@/convex/menus";
 
 export function WeekdayHeader({ weekday }: { weekday: string }) {
   const capitalized = weekday.charAt(0).toUpperCase() + weekday.slice(1);
-  return <h2 className="mt-10 mb-5 font-bold">{capitalized}</h2>;
+  return <h2 className="mt-10 mb-5 font-bold text-xl">{capitalized}</h2>;
 }
 type Weekday = keyof MenuRecipes;
 
@@ -40,16 +40,15 @@ export default function Home() {
           <Accordion type="single" key={day} collapsible>            
             {recipes.map((r, index) => (
               <AccordionItem key={index} value={r.id}>
-                <AccordionTrigger>{r.title}</AccordionTrigger>
+                <AccordionTrigger><span className="text-lg">{r.title}</span></AccordionTrigger>
                 <AccordionContent>
                   <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                     <div className="rounded bg-white p-4 shadow">
-                      {" "}
                       <img
                         src={r.imageUrl || "https://avatar.vercel.sh/shadcn1"}
                         alt={r.title}
                         className="relative z-20 aspect-video w-full object-cover"
-                      />{" "}
+                      />
                     </div>
                     <div className="flex flex-col rounded bg-white p-4 shadow">
                       <h4 className="font-bold">Ingredienser:</h4>
