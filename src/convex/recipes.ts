@@ -151,3 +151,22 @@ export const updateRecipe = mutation({
     );
   },
 });
+
+export const deleteRecipe = mutation({
+  args: {
+    recipeId: v.id("recipe"),
+  },
+  handler: async (ctx, args) => {
+  
+    await Recipes.deleteImageIfExists(ctx, args.recipeId);
+
+    const ingredients = await ctx.db
+      .query("ingredient")
+      .withIndex("by_recipeId", (q) => q.eq("recipeId", args.recipeId))
+      .collect();
+
+    await Promise.all(ingredients.map((i) => ctx.db.delete(i._id)));
+
+    await ctx.db.delete(args.recipeId);
+  },
+});

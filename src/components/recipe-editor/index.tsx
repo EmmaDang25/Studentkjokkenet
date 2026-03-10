@@ -70,6 +70,7 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
   const updateRecipe = useMutation(api.recipes.updateRecipe);
   const generateUploadUrl = useMutation(api.recipes.generateUploadUrl);
   const toggleFavorite = useMutation(api.favorites.toggleFavorite);
+  const deleteRecipe = useMutation(api.recipes.deleteRecipe);
   const user = useQuery(api.users.getCurrentUser);
   const [optimisticIsFavorite, setOptimisticIsFavorite] = useOptimistic(
     recipe.isFavorite,
@@ -178,14 +179,28 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
                 )}
               </div>
               {!isEditing && isAuthor && (
-                <Button
-                  variant="secondary"
-                  onClick={() => setIsEditing(true)}
-                  className="flex items-center gap-2"
-                >
-                  <EditIcon className="h-4 w-4" />
-                  Rediger
-                </Button>
+                <div className="flex gap-2">
+                  <Button
+                    variant="secondary"
+                    onClick={() => setIsEditing(true)}
+                    className="flex items-center gap-2"
+                  >
+                    <EditIcon className="h-4 w-4" />
+                    Rediger
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    onClick={async () => {
+                      const confirmed = confirm("Er du sikker på at du vil slette oppskriften?");
+                      if (confirmed) {
+                        await deleteRecipe({ recipeId: recipe.id });
+                        window.history.back();
+                      }
+                    }}
+                  >
+                    Slett oppskrift
+                  </Button>
+                </div>
               )}
             </div>
 
