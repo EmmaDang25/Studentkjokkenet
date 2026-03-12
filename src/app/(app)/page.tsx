@@ -22,6 +22,12 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 import Link from "next/link";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty";
 
 type Weekday = { day: keyof MenuRecipes; dayNO: string };
 
@@ -78,13 +84,18 @@ export default function Home() {
             )}
           </div>
           {!menuPopulated && (
-            <p className="text-muted-foreground text-sm">
-              Ingen oppskrifter er lagt til i ukesmenyen enda. Sjekk ut{" "}
-              <Button variant="link" className="h-auto p-0" asChild>
-                <Link href="/oppskrifter">Oppskrifter</Link>
-              </Button>{" "}
-              for å finne noe å spise til uka.
-            </p>
+            <Empty className="border">
+              <EmptyHeader>
+                <EmptyTitle>Ingen oppskrifter i ukesmenyen</EmptyTitle>
+                <EmptyDescription>
+                  Sjekk ut{" "}
+                  <Button variant="link" className="h-auto p-0" asChild>
+                    <Link href="/oppskrifter">Oppskrifter</Link>
+                  </Button>{" "}
+                  for å finne noe å spise til uka.
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
           )}
           {menuPopulated &&
             WEEKDAY_ORDER.map(({ day, dayNO }) => {
