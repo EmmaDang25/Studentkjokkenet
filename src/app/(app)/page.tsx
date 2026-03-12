@@ -19,6 +19,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { useState } from "react";
+import { toast } from "sonner";
+import Link from "next/link";
 
 type Weekday = { day: keyof MenuRecipes; dayNO: string };
 
@@ -33,8 +36,6 @@ const WEEKDAY_ORDER: Weekday[] = [
 ];
 
 export default function Home() {
-  const deleteRecipe = useMutation(api.menus.deleteRecipe);
-
   const menu = useQuery(api.menus.list);
 
   if (!menu) return <div>Loading ...</div>;
@@ -64,47 +65,7 @@ export default function Home() {
                 </h3>
                 <div className="space-y-4">
                   {recipes.map((recipe, index) => (
-                    <Accordion type="single" key={index} collapsible>
-                      <AccordionItem value={index + ""}>
-                        <AccordionTrigger>
-                          <span className="text-lg">{recipe.title}</span>
-                        </AccordionTrigger>
-                        <AccordionContent>
-                          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                            <div className="rounded bg-white p-4 shadow">
-                              <img
-                                src={
-                                  recipe.imageUrl ||
-                                  "https://avatar.vercel.sh/shadcn1"
-                                }
-                                alt={recipe.title}
-                                className="relative z-20 aspect-video w-full object-cover"
-                              />
-                            </div>
-                            <div className="flex flex-col rounded bg-white p-4 shadow">
-                              <h4 className="font-bold">Ingredienser:</h4>
-                              <ul>
-                                {recipe.ingredients.map((ingredient, index) => (
-                                  <li key={index}>
-                                    {ingredient.name +
-                                      ": " +
-                                      ingredient.amount +
-                                      " " +
-                                      ingredient.unit}
-                                  </li>
-                                ))}
-                              </ul>
-                              <Button
-                                className="mt-auto self-end"
-                                onClick={() => deleteRecipe({ day, index: 0 })}
-                              >
-                                Fjern fra meny
-                              </Button>
-                            </div>
-                          </div>
-                        </AccordionContent>
-                      </AccordionItem>
-                    </Accordion>
+                    <Recipe key={index} {...recipe} day={day} index={index} />
                   ))}
                 </div>
               </div>
@@ -150,5 +111,75 @@ export default function Home() {
         </TabsContent>
       </Tabs>
     </div>
+  );
+}
+
+type RecipeProps = MenuRecipes[keyof MenuRecipes][number] & {
+  day: keyof MenuRecipes;
+  index: number;
+};
+
+function Recipe({ id, title, imageUrl, ingredients, day, index }: RecipeProps) {
+  const deleteRecipe = useMutation(api.menus.deleteRecipe);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const onDelete = async () => {
+    setIsDeleting(true);
+    const toastId = toast.loading(`Fjerner ${title}`);
+    await deleteRecipe({
+      day,
+      index,
+    });
+    setIsDeleting(false);
+    toast.success(`Fjernet ${title}`, {
+      id: toastId,
+    });
+  };
+
+  return (
+    <Accordion type="single" collapsible>
+      <AccordionItem value={index + ""}>
+        <AccordionTrigger>
+          <span className="text-lg">{title}</span>
+        </AccordionTrigger>
+        <AccordionContent>
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <div className="rounded bg-white p-4 shadow">
+              <img
+                src={imageUrl || "https://avatar.vercel.sh/shadcn1"}
+                alt={title}
+                className="relative z-20 aspect-video w-full object-cover"
+              />
+            </div>
+            <div className="flex flex-col rounded bg-white p-4 shadow">
+              <h4 className="font-bold">Ingredienser:</h4>
+              <ul>
+                {ingredients.map((ingredient, index) => (
+                  <li key={index}>
+                    {ingredient.name +
+                      ": " +
+                      ingredient.amount +
+                      " " +
+                      ingredient.unit}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-auto self-end">
+                <Button variant="link" asChild>
+                  <Link href={`/oppskrifter/${id}`}>Oppskrift</Link>
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={onDelete}
+                  disabled={isDeleting}
+                >
+                  {isDeleting ? "Fjerner..." : "Fjern fra meny"}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
   );
 }
