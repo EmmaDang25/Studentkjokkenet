@@ -1,5 +1,3 @@
-"use client";
-
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,7 +11,10 @@ import {
 import { FieldGroup } from "@/components/ui/field";
 import { api } from "@/convex/_generated/api";
 import { Id } from "@/convex/_generated/dataModel";
-import { useMutation, useQuery } from "convex/react";
+import { MenuRecipes } from "@/convex/menus";
+import { useMutation } from "convex/react";
+import { useState } from "react";
+import { toast } from "sonner";
 
 export function DialogDemo({
   open,
@@ -24,35 +25,34 @@ export function DialogDemo({
   onOpenChange: (v: boolean) => void;
   id: Id<"recipe">;
 }) {
-  const addRecipe = useMutation(api.menus.addRecipe);
   const days = [
     {
       day: "monday",
-      dayNO: "mandag",
+      dayNO: "Mandag",
     },
     {
       day: "tuesday",
-      dayNO: "tirsdag",
+      dayNO: "Tirsdag",
     },
     {
       day: "wednesday",
-      dayNO: "onsdag",
+      dayNO: "Onsdag",
     },
     {
       day: "thursday",
-      dayNO: "torsdag",
+      dayNO: "Torsdag",
     },
     {
       day: "friday",
-      dayNO: "fredag",
+      dayNO: "Fredag",
     },
     {
       day: "saturday",
-      dayNO: "lørdag",
+      dayNO: "Lørdag",
     },
     {
       day: "sunday",
-      dayNO: "søndag",
+      dayNO: "Søndag",
     },
   ] as const;
   return (
@@ -67,27 +67,46 @@ export function DialogDemo({
           </DialogHeader>
           <FieldGroup>
             {days.map(({ day, dayNO }) => (
-              <Button
-                key={day}
-                onClick={() =>
-                  addRecipe({
-                    day,
-                    recipeId: id,
-                  })
-                }
-              >
-                {dayNO}
-              </Button>
+              <DayButton key={day} day={day} dayNO={dayNO} recipeId={id} />
             ))}
           </FieldGroup>
           <DialogFooter>
             <DialogClose asChild>
-              <Button variant="outline">Cancel</Button>
+              <Button variant="outline">Lukk</Button>
             </DialogClose>
-            {/* <Button type="submit">Save changes</Button> */}
           </DialogFooter>
         </DialogContent>
       </form>
     </Dialog>
+  );
+}
+
+type DayButtonProps = {
+  day: keyof MenuRecipes;
+  dayNO: string;
+  recipeId: Id<"recipe">;
+};
+
+function DayButton({ day, dayNO, recipeId }: DayButtonProps) {
+  const addRecipe = useMutation(api.menus.addRecipe);
+  const [isAdding, setIsAdding] = useState(false);
+
+  const onAdd = async () => {
+    setIsAdding(true);
+    const toastId = toast.loading(`Legger til på ${dayNO}`);
+    await addRecipe({
+      recipeId,
+      day,
+    });
+    setIsAdding(false);
+    toast.success(`Lagt til på ${dayNO}`, {
+      id: toastId,
+    });
+  };
+
+  return (
+    <Button onClick={onAdd} disabled={isAdding}>
+      {isAdding ? "Legger til..." : dayNO}
+    </Button>
   );
 }
