@@ -36,13 +36,16 @@ const WEEKDAY_ORDER: Weekday[] = [
 ];
 
 export default function Home() {
-  const menu = useQuery(api.menus.list);
+  let menu = useQuery(api.menus.list);
 
-  if (!menu) return <div>Loading ...</div>;
+  if (menu === undefined) return <div>Laster...</div>;
 
-  const shoppingList = generateShoppingList(menu).sort((a, b) =>
-    a.name.localeCompare(b.name),
-  );
+  const shoppingList =
+    menu &&
+    generateShoppingList(menu).sort((a, b) => a.name.localeCompare(b.name));
+
+  const menuPopulated =
+    menu && Object.values(menu).find((recipes) => recipes.length > 0);
 
   return (
     <div className="mb-8">
@@ -51,26 +54,34 @@ export default function Home() {
           <TabsTrigger value="meny">Meny</TabsTrigger>
           <TabsTrigger value="handleliste">Handleliste</TabsTrigger>
         </TabsList>
-        <TabsContent value="meny">
+        <TabsContent value="meny" className="space-y-6">
           <h2 className="pt-4 text-3xl font-bold">Ukesmeny</h2>
-          {WEEKDAY_ORDER.map(({ day, dayNO }) => {
-            const recipes = menu[day];
-            if (!recipes.length) {
-              return;
-            }
-            return (
-              <div key={day}>
-                <h3 className="mt-10 mb-5 text-xl font-semibold capitalize">
-                  {dayNO}
-                </h3>
-                <div className="space-y-4">
-                  {recipes.map((recipe, index) => (
-                    <Recipe key={index} {...recipe} day={day} index={index} />
-                  ))}
+          {!menuPopulated && (
+            <p className="text-muted-foreground text-sm">
+              Ingen oppskrifter er lagt til i ukesmenyen enda. Sjekk ut{" "}
+              <Button variant="link" className="h-auto p-0" asChild>
+                <Link href="/oppskrifter">Oppskrifter</Link>
+              </Button>{" "}
+              for å finne noe å spise til uka.
+            </p>
+          )}
+          {menuPopulated &&
+            WEEKDAY_ORDER.map(({ day, dayNO }) => {
+              const recipes = menu[day];
+              if (!recipes.length) {
+                return;
+              }
+              return (
+                <div key={day} className="space-y-5">
+                  <h3 className="text-xl font-semibold capitalize">{dayNO}</h3>
+                  <div className="space-y-4">
+                    {recipes.map((recipe, index) => (
+                      <Recipe key={index} {...recipe} day={day} index={index} />
+                    ))}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
         </TabsContent>
         <TabsContent value="handleliste">
           <Card className="mt-6">
