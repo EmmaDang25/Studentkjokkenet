@@ -1,31 +1,24 @@
 "use client";
 
-import Link from "next/link";
-import Image from "next/image";
-import { startTransition, useEffect, useOptimistic, useRef } from "react";
-import { FunctionReturnType } from "convex/server";
+import { useEffect, useRef, useState } from "react";
 import { api } from "@/convex/_generated/api";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useMutation, useQuery } from "convex/react";
 import { toast } from "sonner";
-import { CoffeeIcon, Loader2Icon } from "lucide-react";
-import { FavoriteButton } from "@/components/favorite-button";
-import { Badge } from "@/components/ui/badge";
+import { Loader2Icon } from "lucide-react";
 import { EditIcon } from "lucide-react";
-import {
-  Card,
-  CardAction,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { RecipeCard } from "@/components/recipe-card";
 
 
 export default function Profile() {
   const myRecipes = useQuery(api.recipes.listMyRecipes);
   const loadingToastId = useRef<string | number | null>(null);
   const userInformation = useQuery(api.users.getUserInformation);
-  const editUserInformation = useMutation(api.users.editUserInformation); 
+  const editUserInformation = useMutation(api.users.editUserInformation);
+  const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [formValues, setFormValues] = useState({ username: "", email: "" });
 
   useEffect(() => {
     if (myRecipes === undefined && loadingToastId.current === null) {
@@ -39,6 +32,17 @@ export default function Profile() {
     }
   }, [myRecipes]);
 
+  useEffect(() => {
+    if (!userInformation) {
+      return;
+    }
+
+    setFormValues({
+      username: userInformation.username,
+      email: userInformation.email,
+    });
+  }, [userInformation]);
+
   if (myRecipes === undefined) {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -47,26 +51,104 @@ export default function Profile() {
     );
   }
 
+  const onSaveUserInformation = async () => {
+    const username = formValues.username.trim();
+    const email = formValues.email.trim();
+
+    if (!username || !email) {
+      toast.error("Brukernavn og email må fylles ut");
+      return;
+    }
+
+    try {
+      setIsSaving(true);
+      await editUserInformation({ username, email });
+      toast.success("Brukernavn og email er oppdatert!");
+      setIsEditing(false);
+    } catch {
+      toast.error("Kunne ikke oppdatere brukerinformasjon");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+
   return (
     <div className="space-y-6">
       <Button onClick={() => window.history.back()}>Tilbake</Button>
-    <div className="space-y-1 rounded-md border p-4">
-        <h2 className="text-lg font-medium">Brukerinformasjon</h2>
+      <div className="space-y-1 rounded-md border p-4">
+        <div className="mb-2 flex items-start justify-between">
+          <h2 className="text-lg font-medium">Brukerinformasjon</h2>
+          <Button
+            variant="secondary"
+            className="flex items-center gap-2"
+            onClick={() => setIsEditing(true)}
+            disabled={!userInformation || isEditing}
+          >
+            <EditIcon className="h-4 w-4" />
+            Rediger
+          </Button>
+        </div>
         {userInformation ? (
-          <>
-            <p>Navn: {userInformation.username}</p>
-            <p>E-post: {userInformation.email}</p>
-          </>
+          isEditing ? (
+            <div className="space-y-3">
+              <div className="space-y-1">
+                <p className="text-sm font-medium">Brukernavn</p>
+                <Input
+                  value={formValues.username}
+                  onChange={(event) =>
+                    setFormValues((current) => ({
+                      ...current,
+                      username: event.target.value,
+                    }))
+                  }
+                  placeholder="Skriv brukernavn"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <p className="text-sm font-medium">E-post</p>
+                <Input
+                  type="email"
+                  value={formValues.email}
+                  onChange={(event) =>
+                    setFormValues((current) => ({
+                      ...current,
+                      email: event.target.value,
+                    }))
+                  }
+                  placeholder="Skriv e-post"
+                />
+              </div>
+
+              <div className="flex gap-2">
+                <Button onClick={onSaveUserInformation} disabled={isSaving}>
+                  {isSaving ? "Lagrer..." : "Lagre"}
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setIsEditing(false);
+                    setFormValues({
+                      username: userInformation.username,
+                      email: userInformation.email,
+                    });
+                  }}
+                  disabled={isSaving}
+                >
+                  Avbryt
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <p>Navn: {userInformation.username}</p>
+              <p>E-post: {userInformation.email}</p>
+            </>
+          )
         ) : (
           <p>Fant ikke brukerinformasjon.</p>
         )}
-        <Button
-                            variant="secondary"
-                            className="flex items-center gap-2"
-                          >
-                            <EditIcon className="h-4 w-4" />
-                            Rediger
-                          </Button>
       </div>
 
       
@@ -95,81 +177,4 @@ export default function Profile() {
 
 
 
-
-type RecipeCardProps = NonNullable<
-  FunctionReturnType<typeof api.recipes.listMyRecipes>
->[number];
-
-function RecipeCard({
-  id,
-  title,
-  difficultyLevel,
-  healthiness,
-  timeMinutes,
-  author,
-  imageUrl,
-  price,
-  isFavorite,
-}: RecipeCardProps) {
-  const toggleFavorite = useMutation(api.favorites.toggleFavorite);
-  const [optimisticFavorite, setOptimisticFavorite] = useOptimistic(isFavorite);
-
-  const onFavorite = async (newState: boolean) => {
-    startTransition(async () => {
-      setOptimisticFavorite(newState);
-      await toggleFavorite({
-        recipeId: id,
-      });
-    });
-  };
-
-  return (
-    <Card key={id} className="relative w-full pt-0">
-      <div className="relative aspect-video">
-        {imageUrl ? (
-          <Image
-            src={imageUrl}
-            alt="Oppskrift bilde"
-            fill
-            className="object-cover"
-            priority
-          />
-        ) : (
-          <div className="from-foreground flex h-full w-full items-center justify-center bg-linear-to-tr via-emerald-300 to-emerald-200">
-            <div className="flex flex-col items-center justify-center gap-2 text-white opacity-80">
-              <CoffeeIcon className="h-12 w-12" />
-            </div>
-          </div>
-        )}
-      </div>
-
-      <CardHeader>
-        <CardAction>
-          <Badge variant="secondary"> </Badge>
-        </CardAction>
-        <CardTitle>{title}</CardTitle>
-        <div className="absolute right-2 z-30 flex">
-          <FavoriteButton
-            pressed={optimisticFavorite}
-            onPressedChange={onFavorite}
-          />
-        </div>
-        <CardDescription>
-          <ul>
-            <li>Sunnhet: {healthiness}/5</li>
-            <li>Vanskelighetsgrad: {difficultyLevel}/5</li>
-            <li>Ridsbruk: {timeMinutes} min</li>
-            <li>Pris: {price} kr</li>
-            <li>Laget av: {author}</li>
-          </ul>
-        </CardDescription>
-        <Button asChild>
-          <Link href={`/oppskrifter/${id}`} data-test="detail-link">
-            Trykk for å se mer
-          </Link>
-        </Button>
-      </CardHeader>
-    </Card>
-  );
-}
 

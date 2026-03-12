@@ -1,22 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { FavoriteButton } from "@/components/favorite-button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-
-import {
-  Card,
-  CardAction,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { api } from "@/convex/_generated/api";
-import { useMutation, useQuery } from "convex/react";
-import { startTransition, useOptimistic } from "react";
+import { useQuery } from "convex/react";
 import { useDebounce } from "use-debounce";
 import {
   SidebarHeader,
@@ -32,10 +19,9 @@ import {
   parseAsString,
   useQueryState,
 } from "nuqs";
-import { CoffeeIcon, Loader2Icon } from "lucide-react";
-import Image from "next/image";
-import { FunctionReturnType } from "convex/server";
+import { Loader2Icon } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { RecipeCard } from "@/components/recipe-card";
 
 export default function CardImage() {
   const [difficultyLevel, setDifficultyLevel] = useQueryState(
@@ -146,7 +132,11 @@ export default function CardImage() {
               <div className="flex flex-wrap justify-center gap-8">
                 {recipes ? (
                   recipes.map((recipe) => (
-                    <RecipeCard key={recipe.id} {...recipe} />
+                    <RecipeCard
+                      key={recipe.id}
+                      {...recipe}
+                      className="max-w-md min-w-md"
+                    />
                   ))
                 ) : (
                   <Loader2Icon className="h-4 w-4 animate-spin" />
@@ -157,82 +147,5 @@ export default function CardImage() {
         </div>
       </SidebarProvider>
     </div>
-  );
-}
-
-type RecipeCardProps = NonNullable<
-  FunctionReturnType<typeof api.recipes.listRecipes>
->[number];
-
-function RecipeCard({
-  id,
-  title,
-  difficultyLevel,
-  healthiness,
-  timeMinutes,
-  author,
-  imageUrl,
-  price,
-  isFavorite,
-}: RecipeCardProps) {
-  const toggleFavorite = useMutation(api.favorites.toggleFavorite);
-  const [optimisticFavorite, setOptimisticFavorite] = useOptimistic(isFavorite);
-
-  const onFavorite = async (newState: boolean) => {
-    startTransition(async () => {
-      setOptimisticFavorite(newState);
-      await toggleFavorite({
-        recipeId: id,
-      });
-    });
-  };
-
-  return (
-    <Card key={id} className="relative max-w-md min-w-md pt-0">
-      <div className="relative aspect-video">
-        {imageUrl ? (
-          <Image
-            src={imageUrl}
-            alt="Oppskrift bilde"
-            fill
-            className="object-cover"
-            priority
-          />
-        ) : (
-          <div className="from-foreground flex h-full w-full items-center justify-center bg-linear-to-tr via-emerald-300 to-emerald-200">
-            <div className="flex flex-col items-center justify-center gap-2 text-white opacity-80">
-              <CoffeeIcon className="h-12 w-12" />
-            </div>
-          </div>
-        )}
-      </div>
-
-      <CardHeader>
-        <CardAction>
-          <Badge variant="secondary"> </Badge>
-        </CardAction>
-        <CardTitle>{title}</CardTitle>
-        <div className="absolute right-2 z-30 flex">
-          <FavoriteButton
-            pressed={optimisticFavorite}
-            onPressedChange={onFavorite}
-          />
-        </div>
-        <CardDescription>
-          <ul>
-            <li>Sunnhet: {healthiness}/5</li>
-            <li>Vanskelighetsgrad: {difficultyLevel}/5</li>
-            <li>Ridsbruk: {timeMinutes} min</li>
-            <li>Pris: {price} kr</li>
-            <li>Laget av: {author}</li>
-          </ul>
-        </CardDescription>
-        <Button asChild>
-          <Link href={`/oppskrifter/${id}`} data-test="detail-link">
-            Trykk for å se mer
-          </Link>
-        </Button>
-      </CardHeader>
-    </Card>
   );
 }
