@@ -178,8 +178,8 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
                   />
                 )}
               </div>
+              <div className="flex gap-2">
               {!isEditing && isAuthor && (
-                <div className="flex gap-2">
                   <Button
                     variant="secondary"
                     onClick={() => setIsEditing(true)}
@@ -188,6 +188,8 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
                     <EditIcon className="h-4 w-4" />
                     Rediger
                   </Button>
+              )}
+              {!isEditing && (isAuthor || user?.isAdmin) && (
                   <Button
                     variant="destructive"
                     onClick={async () => {
@@ -200,8 +202,8 @@ export function RecipeEditor({ recipe }: RecipeEditorProps) {
                   >
                     Slett oppskrift
                   </Button>
+                )}
                 </div>
-              )}
             </div>
 
             <div className="flex items-center gap-2 text-sm">

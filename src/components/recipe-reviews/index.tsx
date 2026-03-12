@@ -80,6 +80,7 @@ export function RecipeReviews({
         <CommentList
           comments={optimisticComments}
           userId={user._id}
+          isAdmin={user.isAdmin}
           onDelete={removeComment}
         />
       </CardContent>
