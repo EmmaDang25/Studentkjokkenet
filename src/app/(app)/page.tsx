@@ -37,15 +37,25 @@ const WEEKDAY_ORDER: Weekday[] = [
 
 export default function Home() {
   let menu = useQuery(api.menus.list);
+  const clearMenu = useMutation(api.menus.clear);
+  const [isClearing, setIsClearing] = useState(false);
+
+  const onClear = async () => {
+    setIsClearing(true);
+    await clearMenu({});
+    setIsClearing(false);
+  };
 
   if (menu === undefined) return <div>Laster...</div>;
 
-  const shoppingList =
-    menu &&
-    generateShoppingList(menu).sort((a, b) => a.name.localeCompare(b.name));
-
   const menuPopulated =
     menu && Object.values(menu).find((recipes) => recipes.length > 0);
+
+  const shoppingList =
+    menuPopulated &&
+    generateShoppingList(menu).sort((a, b) => a.name.localeCompare(b.name));
+
+  const shoppingListPopulated = shoppingList && shoppingList.length > 0;
 
   return (
     <div className="mb-8">
@@ -55,7 +65,18 @@ export default function Home() {
           <TabsTrigger value="handleliste">Handleliste</TabsTrigger>
         </TabsList>
         <TabsContent value="meny" className="space-y-6">
-          <h2 className="pt-4 text-3xl font-bold">Ukesmeny</h2>
+          <div className="flex justify-between pt-4">
+            <h2 className="text-3xl font-bold">Ukesmeny</h2>
+            {menuPopulated && (
+              <Button
+                variant="destructive"
+                onClick={onClear}
+                disabled={isClearing}
+              >
+                {isClearing ? "Tømmer..." : "Tøm ukesmenyen"}
+              </Button>
+            )}
+          </div>
           {!menuPopulated && (
             <p className="text-muted-foreground text-sm">
               Ingen oppskrifter er lagt til i ukesmenyen enda. Sjekk ut{" "}
@@ -94,28 +115,29 @@ export default function Home() {
 
             <CardContent>
               <div className="grid grid-cols-3 gap-4">
-                {shoppingList.length === 0 && (
+                {!shoppingListPopulated && (
                   <p className="text-muted-foreground text-sm">
                     Ingen ingredienser å handle!
                   </p>
                 )}
 
-                {shoppingList.map((ingredient, index) => (
-                  <div
-                    key={index}
-                    className="bg-muted/40 flex gap-4 rounded-xl px-4 py-3 transition-colors"
-                  >
-                    <div className="font-medium capitalize">
-                      {ingredient.name}
+                {shoppingListPopulated &&
+                  shoppingList.map((ingredient, index) => (
+                    <div
+                      key={index}
+                      className="bg-muted/40 flex gap-4 rounded-xl px-4 py-3 transition-colors"
+                    >
+                      <div className="font-medium capitalize">
+                        {ingredient.name}
+                      </div>
+                      <div className="text-muted-foreground">
+                        {ingredient.amount}
+                      </div>
+                      <div className="text-muted-foreground">
+                        {ingredient.unit}
+                      </div>
                     </div>
-                    <div className="text-muted-foreground">
-                      {ingredient.amount}
-                    </div>
-                    <div className="text-muted-foreground">
-                      {ingredient.unit}
-                    </div>
-                  </div>
-                ))}
+                  ))}
               </div>
             </CardContent>
           </Card>
