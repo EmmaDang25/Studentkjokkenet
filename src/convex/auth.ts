@@ -26,6 +26,7 @@ export const authComponent = createClient<DataModel, typeof authSchema>(
             name: authUser.name,
             email: authUser.email,
             authId: authUser._id,
+            isAdmin: false,
           });
         },
         onUpdate: async (ctx, authUser, prevAuthUser) => {

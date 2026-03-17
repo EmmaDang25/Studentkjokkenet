@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { FunctionReturnType } from "convex/server";
-import { startTransition, useOptimistic } from "react";
+import { startTransition, useOptimistic, useState } from "react";
 import { useMutation } from "convex/react";
 import { CoffeeIcon } from "lucide-react";
 import { api } from "@/convex/_generated/api";
@@ -17,18 +17,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { DialogDemo } from "@/app/(app)/oppskrifter/dialog";
 import { cn } from "@/lib/utils";
 
-type ListRecipeItem = NonNullable<
+type RecipeCardProps = NonNullable<
   FunctionReturnType<typeof api.recipes.listRecipes>
->[number];
-
-type ListMyRecipeItem = NonNullable<
-  FunctionReturnType<typeof api.recipes.listMyRecipes>
->[number];
-
-export type RecipeCardProps = (ListRecipeItem | ListMyRecipeItem) & {
-  className?: string;
+>[number] & {
+  className: string;
 };
 
 export function RecipeCard({
@@ -45,6 +40,7 @@ export function RecipeCard({
 }: RecipeCardProps) {
   const toggleFavorite = useMutation(api.favorites.toggleFavorite);
   const [optimisticFavorite, setOptimisticFavorite] = useOptimistic(isFavorite);
+  const [open, setOpen] = useState(false);
 
   const onFavorite = async (newState: boolean) => {
     startTransition(async () => {
@@ -100,8 +96,9 @@ export function RecipeCard({
             Trykk for å se mer
           </Link>
         </Button>
+        <Button onClick={() => setOpen(true)}>Legg til i ukesmeny</Button>
+        <DialogDemo open={open} onOpenChange={setOpen} id={id} />
       </CardHeader>
     </Card>
   );
 }
-
