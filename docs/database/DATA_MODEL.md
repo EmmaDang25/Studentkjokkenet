@@ -7,6 +7,7 @@ ER diagram
 erDiagram
     USER {
         string name
+        boolean isAdmin
     }
 
     RECIPE {

@@ -1,6 +1,5 @@
 import { Id } from "../_generated/dataModel";
 import { MutationCtx, QueryCtx } from "../_generated/server";
-import { authComponent } from "../auth";
 
 export async function createComment(
   ctx: MutationCtx,
@@ -42,10 +41,6 @@ export async function deleteComment(
 ) {
   const comment = await ctx.db.get("comment", id);
   if (!comment) {
-    return;
-  }
-
-  if (comment.authorId !== userId) {
     return;
   }
 

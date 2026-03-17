@@ -10,10 +10,11 @@ type Comments = NonNullable<
 type CommentListProps = {
   comments: Comments;
   userId: string;
+  isAdmin: boolean;
   onDelete: (index: number) => void;
 };
 
-export function CommentList({ comments, userId, onDelete }: CommentListProps) {
+export function CommentList({ comments, userId, isAdmin, onDelete }: CommentListProps) {
   return (
     <div className="space-y-4">
       {comments.length === 0 && (
@@ -40,7 +41,7 @@ export function CommentList({ comments, userId, onDelete }: CommentListProps) {
                 </span>
               </div>
 
-              {isOwner && (
+              {(isOwner || isAdmin) && (
                 <Button
                   variant="ghost"
                   size="icon"

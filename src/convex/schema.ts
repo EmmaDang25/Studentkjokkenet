@@ -38,6 +38,7 @@ export default defineSchema({
     name: v.string(),
     email: v.string(),
     authId: v.string(),
+    isAdmin: v.boolean(),
     menu: v.optional(
       v.object({
         monday: v.array(v.id("recipe")),
