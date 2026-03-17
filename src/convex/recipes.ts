@@ -76,14 +76,21 @@ export const listRecipes = query({
       }),
     }),
     onlyFavorites: v.boolean(),
+    searchQuery: v.string(),
   },
-  handler: async (ctx, { filters, onlyFavorites }) => {
+  handler: async (ctx, { filters, onlyFavorites, searchQuery }) => {
     const user = await getCurrentUser(ctx);
     if (!user) {
       return;
     }
 
-    return await Recipes.listRecipes(ctx, filters, onlyFavorites, user._id);
+    return await Recipes.listRecipes(
+      ctx,
+      filters,
+      onlyFavorites,
+      searchQuery,
+      user._id,
+    );
   },
 });
 
@@ -149,5 +156,38 @@ export const updateRecipe = mutation({
         }
       }),
     );
+  },
+});
+
+export const listMyRecipes = query ({
+  args: {},
+  handler: async (ctx) => {
+    const user = await getCurrentUser(ctx);
+
+    if(!user) {
+      return []; 
+    }
+
+    return Recipes.listRecipesByAuthor(ctx, user._id); 
+  }
+
+
+})
+export const deleteRecipe = mutation({
+  args: {
+    recipeId: v.id("recipe"),
+  },
+  handler: async (ctx, args) => {
+  
+    await Recipes.deleteImageIfExists(ctx, args.recipeId);
+
+    const ingredients = await ctx.db
+      .query("ingredient")
+      .withIndex("by_recipeId", (q) => q.eq("recipeId", args.recipeId))
+      .collect();
+
+    await Promise.all(ingredients.map((i) => ctx.db.delete(i._id)));
+
+    await ctx.db.delete(args.recipeId);
   },
 });
