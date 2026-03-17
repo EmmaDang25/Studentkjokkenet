@@ -118,7 +118,7 @@ export default function Home() {
         <TabsContent value="handleliste">
           <Card className="mt-6">
             <CardHeader>
-              <CardTitle>Handleliste</CardTitle>
+              <CardTitle className="text-3xl font-bold">Handleliste</CardTitle>
               <CardDescription>
                 Inneholder alt du trenger for ukens meny
               </CardDescription>
