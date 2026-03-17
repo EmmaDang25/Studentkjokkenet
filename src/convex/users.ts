@@ -20,10 +20,9 @@ export const getUserInformation =  query ({
 export const editUserInformation = mutation ({
   args: {
     username: v.string(),
-    email: v.string(),
   },
   handler: async (ctx, args) => {
-    return await Users.editUserInformation(ctx, args.username,args.email); 
+    return await Users.editUserInformation(ctx, args.username); 
   }
 }); 
 

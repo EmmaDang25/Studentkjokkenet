@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useDebugValue, useEffect, useRef, useState } from "react";
 import { api } from "@/convex/_generated/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +9,21 @@ import { toast } from "sonner";
 import { Loader2Icon } from "lucide-react";
 import { EditIcon } from "lucide-react";
 import { RecipeCard } from "@/components/recipe-card";
+import { betterAuth, trim } from "better-auth";
+import { authClient } from "@/lib/auth-client";
+import z from "zod";
 
+
+const ProfileSchema = z.object({
+  username: z
+    .string()
+    .min(1, "Navnet må inneholde minst 1 bokstav")
+    .max(30, "Navnet må ha maks 30 bokstaver")
+    .trim(), 
+  email: z.string().email(),
+}); 
+
+type ProfileSchema = z.infer<typeof ProfileSchema>
 
 export default function Profile() {
   const myRecipes = useQuery(api.recipes.listMyRecipes);
@@ -18,7 +32,14 @@ export default function Profile() {
   const editUserInformation = useMutation(api.users.editUserInformation);
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [formValues, setFormValues] = useState({ username: "", email: "" });
+  //const [setFormValues] = useState({ username: "", email: "" });
+  const [formValues, setFormValues] = useState<ProfileSchema> ({
+    username: "",
+    email: "",
+  })
+ 
+
+
 
   useEffect(() => {
     if (myRecipes === undefined && loadingToastId.current === null) {
@@ -59,10 +80,21 @@ export default function Profile() {
       toast.error("Brukernavn og email må fylles ut");
       return;
     }
-
+    setIsSaving(true);
+    await authClient.changeEmail(
+      {
+        newEmail: formValues.email,
+      },
+      {
+        onError: () => {
+          toast.error("Emailen er allerede i bruk");
+        },
+      },
+    );
+    setIsSaving(false);
     try {
-      setIsSaving(true);
-      await editUserInformation({ username, email });
+      setIsSaving(false); 
+      await editUserInformation({ username });
       toast.success("Brukernavn og email er oppdatert!");
       setIsEditing(false);
     } catch {
@@ -155,7 +187,7 @@ export default function Profile() {
      
      
 
-      <div className="mt-30 space-y-8">
+      <div className="mt-20 space-y-8">
         <h1 className="text-2xl font-semibold">Mine oppskrifter</h1>
       </div>
 

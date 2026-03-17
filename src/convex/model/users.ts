@@ -31,7 +31,7 @@ export async function getUserInformation(ctx: QueryCtx) {
   };
 }
 
-export async function editUserInformation(ctx: MutationCtx, username: string, email: string) {
+export async function editUserInformation(ctx: MutationCtx, username: string) {
   const currentUser = await getCurrentUser(ctx);
   if (!currentUser) {
     return null;
@@ -39,11 +39,9 @@ export async function editUserInformation(ctx: MutationCtx, username: string, em
   
   await ctx.db.patch(currentUser._id, { 
     name: username,
-    email: email,
   });
 
   return {
     username,
-    email,
   };
 }
